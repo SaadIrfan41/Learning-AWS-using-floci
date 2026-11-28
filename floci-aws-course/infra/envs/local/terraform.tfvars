@@ -14,3 +14,6 @@ subnets = {
 }
 
 nat_subnet = "public-a"
+
+# Image tag of the todo app in ECR (Step 10 pushes it). 1.0.0-rc1 is the test build of 2026-11-29.
+app_version = "1.0.0-rc1"

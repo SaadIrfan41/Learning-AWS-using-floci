@@ -2,6 +2,26 @@
 
 Lab folder: `labs/terraform-basics/03-file-structure`
 
+## About this lab
+
+**Purpose:** learn how a real Terraform project is organised. The settings, resources and outputs go into separate files (`versions.tf`, `providers.tf`, `main.tf`, `outputs.tf`). You also learn what the `terraform` block controls. The resources are a small "logging setup" that a real application could use.
+
+**AWS services in this lab**
+
+| Service | Stands for | What it does | Why we use it here |
+|---|---|---|---|
+| **S3** with **versioning** | **Simple Storage Service** | (See chapter 1.) With **versioning** on, S3 keeps every old version of a file when it's overwritten or deleted, so mistakes can be undone. | Shows a common pattern: a bucket plus a **separate resource** (`aws_s3_bucket_versioning`) that configures it. |
+| **CloudWatch Logs** | **CloudWatch** is AWS's monitoring service. **Logs** is the part that stores log lines | Collects application and system **logs**. Logs are grouped in a **log group** (here `/tf-lab03/app`), and the **retention** setting deletes old logs after N days. | Every real app needs somewhere to send its logs. Retention (7 days) is a setting you can see in the UI. |
+
+**What you build:** an S3 bucket `tf-lab03-app-logs` with versioning on, and a CloudWatch log group `/tf-lab03/app` that keeps logs for 7 days.
+
+**What you'll be able to do by the end:**
+
+- Split a project into files, knowing that Terraform reads them all as one.
+- Know which generated files to commit to Git and which never to commit.
+- Pin the Terraform and provider versions with the `terraform` block.
+- Explain S3 versioning and log retention.
+
 ## 3.1 One folder = one configuration
 
 Terraform reads **every `.tf` file in the current folder** and treats them as one big file.

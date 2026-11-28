@@ -17,6 +17,15 @@ services:
     container_name: floci
     # Restart Floci automatically if Docker Desktop restarts, unless we stopped it ourselves.
     restart: unless-stopped
+    # Join the course network (defined at the bottom) at a FIXED address.
+    # Why: Floci 2.5.0 runs the load balancer INSIDE this container, so traffic from the ALB to the
+    # app tasks comes from this address. The security groups have one rule marked "Floci only" that
+    # allows exactly this address (infra/envs/local/main.tf, floci_alb_source_cidr). A fixed address
+    # keeps that rule correct after every restart. Real AWS needs no such rule.
+    networks:
+      default:
+        # Must match floci_alb_source_cidr in infra/envs/local/main.tf (without the /32).
+        ipv4_address: 172.30.0.10
     # Publish ports from the container to the laptop.
     ports:
       # 4566 is the single AWS API endpoint (like https://<service>.amazonaws.com on real AWS).
@@ -115,6 +124,23 @@ services:
       timeout: 3s
       # Mark the container unhealthy after 5 failed checks in a row.
       retries: 5
+
+# Networks. Compose calls this one "default"; its full Docker name is floci_default (project + name).
+# Floci, the UI, the ECR registry and every ECS task (FLOCI_SERVICES_ECS_DOCKER_NETWORK) join it.
+networks:
+  default:
+    # IP address settings for the network (IPAM = IP Address Management).
+    ipam:
+      config:
+        # The whole network: 172.30.0.0 - 172.30.0.255. Chosen because Docker Desktop and other
+        # Compose projects normally use 172.17-172.22, so it does not clash.
+        - subnet: 172.30.0.0/24
+          # The network's gateway (the first address, Docker's usual choice).
+          gateway: 172.30.0.1
+          # Docker hands out addresses to containers automatically ONLY from this upper half
+          # (172.30.0.128 - .255). The lower half is kept for fixed addresses, so no task can ever
+          # be given Floci's address 172.30.0.10 by accident.
+          ip_range: 172.30.0.128/25
 
 # Named volumes managed by Docker.
 volumes:

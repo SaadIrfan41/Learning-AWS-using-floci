@@ -1,5 +1,13 @@
 # Lab 01: your first Terraform project.
 # Everything is in ONE file on purpose. Lab 03 shows how real projects split it into several files.
+#
+# Commands (chapter 1), run in this folder:
+#   terraform init                     download the AWS provider
+#   terraform plan                     preview the changes
+#   terraform apply                    make the changes; type "yes" when asked
+#   terraform apply -auto-approve      same, without asking (read the plan first!)
+#   terraform destroy                  delete everything; type "yes" when asked
+#   terraform destroy -auto-approve    same, without asking
 
 # 1. The terraform block: settings for Terraform itself.
 terraform {
@@ -50,7 +58,7 @@ resource "aws_s3_bucket" "notes" {
 resource "aws_s3_object" "hello" {
   bucket       = aws_s3_bucket.notes.id # reference: "the id of the bucket above"
   key          = "hello.txt"
-  content      = "Hello again!"
+  content      = "Hello from Terraform and Floci!"
   content_type = "text/plain"
 }
 

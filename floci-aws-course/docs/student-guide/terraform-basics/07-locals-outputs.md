@@ -2,7 +2,28 @@
 
 Lab folder: `labs/terraform-basics/07-locals-outputs` (`locals.tf`, `main.tf`, `outputs.tf`, `providers.tf`)
 
-The lab builds an **order queue with a dead-letter queue (DLQ)**. If a message fails 3 times, SQS moves it to the DLQ so it doesn't block the others.
+## About this lab
+
+**Purpose:** learn to keep code **DRY** ("Don't Repeat Yourself") with **locals**, and to get values **out** of Terraform with **outputs**, for people, for scripts and later for other Terraform code. The example is a pattern used in real systems: an order queue with a safety net for messages that keep failing.
+
+**AWS services and terms in this lab**
+
+| Service / term | Stands for | What it is | Why it's in this lab |
+|---|---|---|---|
+| **SQS** | **Simple Queue Service** | A message queue (see chapter 2). | The main order queue `tf-lab07-dev-orders`. |
+| **DLQ** | **Dead-Letter Queue** | A second queue that receives messages the main queue's consumers failed to process too many times (here 3, the `maxReceiveCount`). One broken message then no longer blocks the rest, and you can inspect it later. The link is the main queue's **redrive policy**. | `tf-lab07-dev-orders-dlq`, connected with a redrive policy built by `jsonencode`. An output **precondition** checks that it keeps messages at least as long as the main queue. |
+| **SSM Parameter Store** **SecureString** | **Systems Manager** | (See chapter 2.) A `SecureString` parameter is stored **encrypted** with a key from **KMS** (**Key Management Service**). Use it for passwords and tokens. | `/tf-lab07/api-token` holds a fake token, to show that `sensitive` outputs hide values on screen but **not** in the state file. |
+| **Tags** | | Key-value labels on resources (see chapter 5). | One set of tags in a local (`common_tags`), merged into every resource. |
+
+**What you build:** an SQS order queue, its dead-letter queue and one encrypted parameter, all named from locals.
+
+**What you'll be able to do by the end:**
+
+- Define values once with `locals` and reuse them for names and tags.
+- Write outputs of any type, read them with `terraform output`, `-raw` and `-json`, and use them in PowerShell.
+- Explain what `sensitive = true` does and what it doesn't do.
+- Add a `precondition` that stops a bad configuration.
+- Explain what a dead-letter queue is for.
 
 ## 7.1 Locals: named values
 

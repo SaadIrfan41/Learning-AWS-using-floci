@@ -71,3 +71,20 @@ variable "ec2_lab_db_allows_lab" {
   type        = bool
   default     = false
 }
+
+variable "app_version" {
+  description = "Steps 12-13: image tag of the backend and frontend in ECR"
+  type        = string
+}
+
+variable "backend_count" {
+  description = "Step 12: number of backend tasks"
+  type        = number
+  default     = 1
+}
+
+variable "frontend_count" {
+  description = "Step 13: number of frontend tasks"
+  type        = number
+  default     = 1
+}

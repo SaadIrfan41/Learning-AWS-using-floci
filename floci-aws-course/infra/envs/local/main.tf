@@ -1,5 +1,5 @@
 # The local (Floci) environment. Each module builds one part of the architecture.
-# Modules are added step by step: network (Step 5), NACLs (6), storage (7), security (8-9), registry (10), cluster + database (11), EC2 lab (9b), ...
+# Modules are added step by step: network (Step 5), NACLs (6), storage (7), security (8-9), registry (10), cluster + database (11), backend (12), load balancer + frontend (13), EC2 lab (9b), ...
 
 # Step 5: VPC, subnets, internet gateway, NAT gateway, route tables.
 module "network" {
@@ -35,6 +35,9 @@ module "security" {
   attachments_bucket_arn = module.storage.bucket_arn
   # Classroom: allow `aws sts assume-role` on the task roles so students can test them (Step 8).
   allow_role_testing = true
+  # FLOCI ONLY: Floci's load balancer sends from the Floci container, which has this fixed address
+  # (floci/compose.yaml, ipv4_address). Delete this line on real AWS.
+  floci_alb_source_cidr = "172.30.0.10/32"
 }
 
 # Step 10: private ECR repositories for the app images (copied from GHCR by students).
@@ -73,6 +76,62 @@ module "database" {
   image            = "public.ecr.aws/docker/library/postgres:17.12-alpine"
   db_name          = var.name
   password_version = var.db_password_version
+}
+
+# Step 13: the Application Load Balancer. /api/* goes to the backend, everything else to the frontend.
+module "loadbalancer" {
+  source = "../../modules/loadbalancer"
+
+  name              = var.name
+  vpc_id            = module.network.vpc_id
+  subnet_ids        = [for k, id in module.network.subnet_ids : id if startswith(k, "public-")]
+  security_group_id = module.security.security_group_ids["alb"]
+  targets = {
+    frontend = { port = 80, health_path = "/healthz" }
+    backend  = { port = 8000, health_path = "/api/health" }
+  }
+  default_target = "frontend"
+  path_rules     = { backend = ["/api/*"] }
+}
+
+# Step 12: the FastAPI backend as an ECS service.
+module "backend" {
+  source = "../../modules/backend"
+
+  name                      = var.name
+  cluster_arn               = module.cluster.cluster_arn
+  image                     = "${module.registry.repository_urls["${var.name}-backend"]}:${var.app_version}"
+  subnet_ids                = [for k, id in module.network.subnet_ids : id if startswith(k, "app-")]
+  security_group_id         = module.security.security_group_ids["backend"]
+  execution_role_arn        = module.security.task_execution_role_arn
+  task_role_arn             = module.security.backend_task_role_arn
+  target_group_arn          = module.loadbalancer.target_group_arns["backend"]
+  db_host                   = module.database.db_host
+  db_name                   = module.database.db_name
+  db_password_parameter_arn = module.database.db_password_parameter_arn
+  attachments_bucket        = module.storage.bucket_name
+  desired_count             = var.backend_count
+  # http://localhost:8080 is plain HTTP, so cookies cannot require HTTPS. Keep the default (true) on AWS.
+  cookie_secure = false
+  # Floci only: S3 is at http://floci:4566/<bucket>. Leave this map out on real AWS.
+  extra_environment = {
+    AWS_ENDPOINT_URL    = "http://floci:4566"
+    S3_FORCE_PATH_STYLE = "true"
+  }
+}
+
+# Step 13: the React frontend (nginx) as an ECS service.
+module "frontend" {
+  source = "../../modules/frontend"
+
+  name               = var.name
+  cluster_arn        = module.cluster.cluster_arn
+  image              = "${module.registry.repository_urls["${var.name}-frontend"]}:${var.app_version}"
+  subnet_ids         = [for k, id in module.network.subnet_ids : id if startswith(k, "app-")]
+  security_group_id  = module.security.security_group_ids["frontend"]
+  execution_role_arn = module.security.task_execution_role_arn
+  target_group_arn   = module.loadbalancer.target_group_arns["frontend"]
+  desired_count      = var.frontend_count
 }
 
 # Step 9b: EC2 lab (one instance, user data, tags, SSM Run Command, egress rules).

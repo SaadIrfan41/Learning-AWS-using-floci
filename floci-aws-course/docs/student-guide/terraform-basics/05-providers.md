@@ -2,6 +2,29 @@
 
 Lab folder: `labs/terraform-basics/05-providers` (`versions.tf`, `providers.tf`, `main.tf`, `outputs.tf`)
 
+## About this lab
+
+**Purpose:** understand the **provider**, the plugin that connects Terraform to AWS. You learn how to configure it (region, endpoints, default tags), how to pin and lock its version, and how to use **two configurations** of it at once to deploy into **two AWS regions**. This is what companies do for **disaster recovery**: if one region has an outage, a copy in another region keeps working.
+
+**AWS services and terms in this lab**
+
+| Service / term | Stands for | What it is | Why it's in this lab |
+|---|---|---|---|
+| **Region** | | A separate AWS location (`us-east-1` = North Virginia, `us-west-2` = Oregon). Resources in one region are independent of the other: same names are allowed, and ARNs differ. | We create the same queue in `us-east-1` and in `us-west-2`. |
+| **SQS** | **Simple Queue Service** | A message queue (see chapter 2). | Simple and fast to create, so the lab focuses on providers, not on the service. |
+| **ARN** | **Amazon Resource Name** | The unique ID of anything in AWS: `arn:aws:sqs:us-east-1:000000000000:tf-lab05-jobs` = partition : service : region : account : name. | Shows that the two queues are different resources: only the region part differs. |
+| **Tags** | | Key-value labels on resources (`Course = terraform-basics`). Used to find, group and bill resources. | `default_tags` puts tags on every resource a provider creates. |
+| **STS** | **Security Token Service** | (See chapter 1.) | Not created: each provider configuration calls it to check which account it's in. |
+
+**What you build:** two SQS queues named `tf-lab05-jobs`, one in `us-east-1` and one in `us-west-2`, with different default tags.
+
+**What you'll be able to do by the end:**
+
+- Explain every line of the AWS provider block used in this course, including why `endpoints` point at Floci.
+- Read and write version constraints (`=`, `>=`, `~>`) and explain the lock file.
+- Deploy to several regions with provider **aliases**, or with the newer per-resource `region` argument.
+- Explain what regions and ARNs are.
+
 ## 5.1 What a provider is
 
 Terraform itself knows nothing about AWS. A **provider** is a plugin that knows one platform's API: which resource types exist (`aws_s3_bucket` ...), which arguments they take, and how to create, read, update and delete them.

@@ -2,6 +2,27 @@
 
 Lab folder: `labs/terraform-basics/02-syntax` (`main.tf` holds the examples, `providers.tf` holds the settings)
 
+## About this lab
+
+**Purpose:** learn the Terraform language (HCL) by writing real resources. Each resource in `main.tf` shows one or two syntax features (types, strings, functions, lists, conditionals, nested blocks). We use three new services so you also meet more of AWS.
+
+**AWS services in this lab**
+
+| Service | Stands for | What it does | Why we use it here |
+|---|---|---|---|
+| **SQS** | **Simple Queue Service** | A **message queue**. One program puts messages in, another takes them out later, so the two don't have to run at the same time. Example: a web shop puts "new order" messages in a queue and a worker processes them. | A queue has number, bool and map settings: good for practising **value types**. |
+| **SSM Parameter Store** | **SSM** = **Systems Manager** (the old name was "Simple Systems Manager") | A key-value store for **configuration**: settings, feature flags, connection strings and (encrypted) secrets, stored under path-like names such as `/tf-lab02/greeting`. Apps read their settings from it instead of from hard-coded files. | A parameter's value is a string, so it's ideal for practising **strings, functions, lists, `jsonencode` and conditionals**. |
+| **DynamoDB** | (a product name, not an abbreviation) | A **NoSQL database**: tables of items, found by a **partition key** (here `player`) and an optional **sort key** (here `game`). No servers to manage, and you pay per request. | A table's key definitions are **nested blocks**, a syntax feature you need to recognise. |
+
+**What you build:** one SQS queue, five Parameter Store parameters and one DynamoDB table (all named `tf-lab02-...`).
+
+**What you'll be able to do by the end:**
+
+- Read any Terraform file: blocks, labels, arguments, nested blocks.
+- Use references (`aws_sqs_queue.orders.name`) and see how they set the order in which Terraform creates things.
+- Use strings, functions, `for` expressions and conditionals.
+- Tell what queues, parameters and NoSQL tables are used for.
+
 Terraform files are written in **HCL** (HashiCorp Configuration Language). It has only a few building blocks.
 
 ## 2.1 Blocks, labels and arguments

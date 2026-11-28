@@ -27,6 +27,17 @@ variable "db_allow_backend" {
   default     = true
 }
 
+variable "floci_alb_source_cidr" {
+  description = "FLOCI ONLY: address the Floci load balancer sends from (e.g. 172.30.0.10/32). Leave null on real AWS"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.floci_alb_source_cidr == null || can(regex("/32$", var.floci_alb_source_cidr))
+    error_message = "Use a single address ending in /32, so only the load balancer is allowed, not the whole network."
+  }
+}
+
 variable "allow_role_testing" {
   description = "LAB ONLY: let identities in this account assume the task roles, to test their permissions with the CLI"
   type        = bool

@@ -22,5 +22,15 @@ Docker Desktop still uses WSL2 under the hood to run its Linux VM. Students do n
 |---|---|---|---|
 | Postgres (official, Alpine) | `public.ecr.aws/docker/library/postgres:17.12-alpine` (17-alpine pointed here on 2026-11-27). Major 17 chosen over 18: the 18 images changed the data-directory layout most guides still describe | Step 11 database task | 2026-11-27 |
 
-App library versions are added in Phase A (Section 4A of the plan).
+## The todo app (Phase A, checked on npm, PyPI and Docker Hub 2026-11-29)
+
+| Part | Versions |
+|---|---|
+| Base images | `python:3.14.10-slim-trixie`, `node:26.13.1-alpine` (LTS), `nginxinc/nginx-unprivileged:1.30.6-alpine` (stable), `ghcr.io/astral-sh/uv:0.13.10` |
+| Backend | FastAPI 0.165.0, Uvicorn 0.55.0, Pydantic 2.14.4, pydantic-settings 2.16.3, SQLModel 0.0.50, SQLAlchemy 2.1.9, asyncpg 0.32.0, Alembic 1.20.1, pwdlib 0.4.2, PyJWT 2.15.1, python-multipart 0.0.34, boto3 1.44.13 |
+| Backend tools | pytest 9.2.0, httpx 0.29.0, Ruff 0.17.6 |
+| Frontend | React 19.3.1, React Router 8.5.3, TanStack Query 5.108.4, React Hook Form 7.92.0, @hookform/resolvers 7.0.9, Zod 4.6.7, Tailwind CSS 4.3.5 |
+| Frontend tools | Vite 8.4.0, TypeScript 6.0.3, Vitest 5.1.2, Testing Library (React 16.3.3), ESLint 10.16.0, typescript-eslint 8.74.0, Prettier 3.10.1 |
+
+Two are not the newest on purpose. **Python 3.14**, not 3.15: the FastAPI docs use 3.14, and asyncpg and uvloop do not list 3.15 yet. **TypeScript 6.0.3**, not 7.0.2: typescript-eslint 8.74.0 supports versions below 6.1 only.
 

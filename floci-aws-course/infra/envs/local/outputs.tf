@@ -74,3 +74,13 @@ output "ec2_lab" {
     security_group_id = module.ec2_lab[0].security_group_id
   } : null
 }
+
+output "alb_dns_name" {
+  description = "DNS name of the load balancer"
+  value       = module.loadbalancer.dns_name
+}
+
+output "app_url" {
+  description = "Open this in the browser (floci/compose.yaml publishes the ALB's port 80 as 8080)"
+  value       = "http://localhost:8080"
+}

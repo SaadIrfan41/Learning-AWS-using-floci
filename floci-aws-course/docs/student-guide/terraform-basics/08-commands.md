@@ -2,6 +2,30 @@
 
 Lab folder: `labs/terraform-basics/08-commands` (an SQS queue, an SSM parameter, an SNS topic, and one input variable `greeting`)
 
+## About this lab
+
+**Purpose:** practise **every core Terraform command** on a small project, including what happens when someone changes your infrastructure **outside** Terraform (**drift**), in the Floci UI or with the CLI. The resources are kept small on purpose so the commands are the focus.
+
+**AWS services in this lab**
+
+| Service | Stands for | What it does | Why we use it here |
+|---|---|---|---|
+| **SQS** | **Simple Queue Service** | A message queue: one program sends, another receives later (see chapter 2). **Pull** model: the receiver asks for messages. | `tf-lab08-inbox`: you tag it with the CLI to create drift. |
+| **SSM Parameter Store** | **Systems Manager** | Stores configuration values (see chapter 2). | `/tf-lab08/greeting`: its value comes from an input variable, and you edit its tags in the **UI** to create drift. |
+| **SNS** | **Simple Notification Service** | **Publish/subscribe** messaging: you publish a message to a **topic**, and SNS **pushes** a copy to every subscriber (email, SMS, SQS queues, Lambda functions...). Used for alerts and fan-out. | `tf-lab08-alerts`: rebuilt on purpose with `-replace`. |
+
+**SQS vs SNS in one line:** SQS holds messages until one receiver pulls them. SNS pushes each message to all subscribers right away.
+
+**What you build:** one queue, one parameter and one SNS topic. Then you change them in every way the commands allow.
+
+**What you'll be able to do by the end:**
+
+- Use `fmt`, `validate`, `init`, `plan`, `apply`, `destroy`, `output`, `state` and `console` confidently.
+- Read every plan symbol (`+`, `-`, `~`, `-/+`).
+- Save a plan, review it and apply exactly that plan.
+- Detect drift, then fix it in the right direction.
+- Force a rebuild with `-replace`.
+
 ## 8.1 The commands at a glance
 
 | Command | Changes AWS? | Changes state? | Use it to |

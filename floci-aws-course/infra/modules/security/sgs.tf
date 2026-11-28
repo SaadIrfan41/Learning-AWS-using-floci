@@ -10,8 +10,10 @@
 # A rule "from sg-X" means "from any network interface that has sg-X attached". That is better than
 # IP ranges: task IPs change on every restart, the group membership does not.
 #
-# Floci 2.5.0 (Steps 4-5): rules between TASKS are enforced. Rules for traffic coming FROM THE ALB are
-# stored but not enforced (the ALB proxy runs inside Floci), and the ALB's own SG is not evaluated.
+# Floci 2.5.0 (Steps 4-5, 12-13): rules between TASKS are enforced. The ALB's own SG is not evaluated.
+# The ALB proxy runs INSIDE the Floci container, which is not a member of sg-alb, so "from sg-alb"
+# never matches and the app is unreachable. The two rules marked "FLOCI ONLY" below fix that by allowing
+# the Floci container's fixed address (evidence/step12-13/03-alb-sg-finding.md).
 
 # ---------------------------------------------------------------- the four groups
 resource "aws_security_group" "alb" {
@@ -80,6 +82,26 @@ resource "aws_vpc_security_group_ingress_rule" "backend_from_alb" {
   from_port                    = var.backend_port
   to_port                      = var.backend_port
   referenced_security_group_id = aws_security_group.alb.id
+}
+
+# FLOCI ONLY: the load balancer -> frontend and backend, from the Floci container's address.
+# Only created when var.floci_alb_source_cidr is set (envs/local). On real AWS leave it null: the
+# "from sg-alb" rules above are enough there, and these rules disappear.
+# The address is a /32 (one address): the frontend tasks are on the same Docker network, so a wider
+# range would let the frontend reach the backend directly, which the design forbids.
+resource "aws_vpc_security_group_ingress_rule" "floci_alb_to_tier" {
+  for_each = var.floci_alb_source_cidr == null ? {} : {
+    frontend = { group = aws_security_group.frontend.id, port = 80 }
+    backend  = { group = aws_security_group.backend.id, port = var.backend_port }
+  }
+
+  security_group_id = each.value.group
+  description       = "FLOCI ONLY: load balancer inside the Floci container"
+  ip_protocol       = "tcp"
+  from_port         = each.value.port
+  to_port           = each.value.port
+  cidr_ipv4         = var.floci_alb_source_cidr
+  tags              = { FlociOnly = "true" }
 }
 
 # Backend -> database on 5432. Nothing else may reach the database.

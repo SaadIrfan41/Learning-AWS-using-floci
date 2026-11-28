@@ -2,6 +2,30 @@
 
 Lab folders: `labs/terraform-basics/06-credentials/a-env-credentials`, `b-setup-role`, `c-assume-role`
 
+## About this lab
+
+**Purpose:** learn how Terraform **proves who you are** to AWS, and how to do that safely. Leaked AWS keys are one of the most common causes of real security incidents and surprise bills. Running against the wrong account (production instead of test) is another. You learn where the provider looks for credentials, in which order, how to lock Terraform to one account, and how to work through a **role** with only the permissions a job needs (**least privilege**).
+
+**AWS services and terms in this lab**
+
+| Service / term | Stands for | What it is | Why it's in this lab |
+|---|---|---|---|
+| **Access key** | | A pair: an **access key ID** (public part) and a **secret access key** (password part). Every AWS API call is signed with them. | You pass dummy keys (`test`/`test`) in different ways and watch which one wins. |
+| **Profile** | | A named set of credentials and settings in `C:\Users\<you>\.aws\credentials` and `config`. | The `floci` profile from chapter 0, selected by the provider or by `AWS_PROFILE`. |
+| **STS** | **Security Token Service** | Tells you who you are (`GetCallerIdentity`) and hands out **temporary credentials** when you assume a role (`AssumeRole`). | Lab 06a reads your identity. Lab 06c uses `AssumeRole`. |
+| **IAM** role + policies | **Identity and Access Management** | A **role** is an identity you can temporarily become. Its **trust policy** says *who* may assume it. Its **permission policy** says *what* it may do. | 06b creates a read-only role. 06c works as that role and is refused a write. |
+| **SSM Parameter Store** | **Systems Manager** | (See chapter 2.) | The thing being read (allowed) and written (refused), and where 06a records who applied. |
+| **Account ID** | | The 12-digit number of an AWS account. Floci's is `000000000000`. | `allowed_account_ids` refuses to run if the credentials belong to another account. |
+
+**What you build:** 06a creates one parameter recording who ran Terraform. 06b creates an IAM role with a read-only policy and a parameter to read. 06c creates nothing: it only reads, and the write you try is refused.
+
+**What you'll be able to do by the end:**
+
+- List the ways to give the provider credentials, and say which to use and which never to use.
+- Prove the order in which the provider picks credentials.
+- Protect yourself from the wrong account with `allowed_account_ids`.
+- Assume a role from Terraform, and see least privilege allow a read and deny a write.
+
 ## 6.1 Where the AWS provider finds credentials
 
 The provider needs an access key ID and a secret access key (and, for temporary credentials, a session token). It looks in this order and uses the **first** one it finds:

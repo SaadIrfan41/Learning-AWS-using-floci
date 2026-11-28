@@ -1,4 +1,4 @@
-# Plan Steps 5–17 after the "split teaching" decision (D3/D4, 2026-11-26)
+﻿# Plan Steps 5–17 after the "split teaching" decision (D3/D4, 2026-11-26)
 
 The original agent plan assumed the app runs on EC2. After Step 4 the app runs on **ECS** and EC2 gets a short lab of its own (see `DECISIONS.md`). This file lists what changes in each remaining step. Anything not mentioned stays as in the original plan. Every item still needs the three checks: CLI/Terraform, visible in Floci UI, and a functional test.
 
@@ -26,7 +26,7 @@ Secrets: SSM Parameter Store -> task definition "secrets"     Logs: awslogs -> C
 | 10 ECR | Push to Floci ECR, EC2 pulls | Push to `localhost:4566/000000000000/us-east-1/<repo>`. Task definitions use `aws_ecr_repository.repository_url` directly | — |
 | 11 Database | Postgres container on EC2 + data volume | `todo-db` ECS service, EFS volume, Cloud Map name `db.todo.local`, password from SSM SecureString via task `secrets` | Task `secrets` from SSM under Floci |
 | 12 Backend | Launch template + user data | `todo-backend` task definition and service, env from SSM, logs to CloudWatch | — |
-| 13 Frontend + ALB | EC2 targets | ECS services with `load_balancer` blocks (target type `ip`). Path rule `/api/*`. ALB listener published as `localhost:8080` (compose) | Two target groups and a path rule on one listener |
+| 13 Frontend + ALB | EC2 targets | ECS services with `load_balancer` blocks (target type `ip`). Path rule `/api/*`. ALB listener published as `localhost:8080` (compose) | Two target groups and a path rule on one listener. Floci runs the ALB inside its container, so each tier also gets one rule marked "FLOCI ONLY" from Floci's fixed address `172.30.0.10/32` (DECISIONS 2026-11-29). Verified 2026-11-29: 27/27 smoke checks, SGs both ways (`evidence/step12-13/REPORT.md`) |
 | 14 Auto Scaling | EC2 Auto Scaling group | **Application Auto Scaling** on the backend ECS service (desired count) | Whether Floci scales ECS services from an alarm |
 | 15 Observability | Log groups, alarm → SNS, Run Command | Same. Logs come from `awslogs`. Run Command only in the EC2 lab | — |
 | 16 Teardown | `terraform destroy` | Same. **Rule:** destroy (or scale services to 0) before stopping Floci. A Floci restart with tasks running leaves ENIs that block SG deletion. Recovery: `docker compose down -v` | — |

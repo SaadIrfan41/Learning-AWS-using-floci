@@ -2,6 +2,33 @@
 
 Lab folder: `labs/terraform-basics/04-resource-and-data` (`data.tf`, `main.tf`, `outputs.tf`, `providers.tf`)
 
+## About this lab
+
+**Purpose:** learn the difference between **creating** things (`resource`) and **reading** things that already exist (`data`). Real projects constantly build on things they didn't create: the network AWS gives you, a bucket another team made, the latest server image. The advanced part teaches the **meta-arguments** that work on every resource: `count`, `for_each`, `depends_on` and `lifecycle`.
+
+**AWS services and terms in this lab**
+
+| Service / term | Stands for | What it is | Why it's in this lab |
+|---|---|---|---|
+| **Region** and **AZ** | **AZ** = **Availability Zone** | A **region** (such as `us-east-1`) is a geographic area. Each region has several **AZs**: separate data centres, so one can fail without the others failing. | Read with data sources: AWS made them, you only look them up. |
+| **VPC** | **Virtual Private Cloud** | Your own private network inside AWS, with an IP range (CIDR, such as `172.31.0.0/16`). Every region has a ready-made **default VPC**. | Read with a data source, then used to place the security group. |
+| **Subnet** | | A slice of a VPC's IP range that lives in one AZ. Servers are started inside subnets. | Read with a data source (3 in Floci's default VPC). |
+| **Security group** (SG) | | A **virtual firewall** for resources in a VPC. **Inbound** rules say what may connect in, **outbound** rules say what may go out. | Created: `tf-lab04-web`, allowing HTTPS (TCP 443) from inside the VPC. |
+| **IAM** role | **Identity and Access Management** | IAM controls **who can do what** in an AWS account. A **role** is an identity that AWS services or people can temporarily "become". Its **trust policy** says who may use it. | Created: `tf-lab04-reader`, trusted by EC2. Its trust policy comes from a data source that builds JSON. |
+| **AMI** | **Amazon Machine Image** | A template (operating system and software) used to start an EC2 server. **EC2** = **Elastic Compute Cloud**, AWS's virtual servers. | Read: the newest Amazon Linux 2023 AMI ID, from a public SSM parameter that AWS publishes. |
+| **S3** | **Simple Storage Service** | (See chapter 1.) | A bucket **you create with the CLI** is read by Terraform. Terraform then writes a report file into it. |
+| **SSM Parameter Store**, **SQS** | **Systems Manager**, **Simple Queue Service** | (See chapter 2.) | Used to show `for_each` (3 parameters), `count` (2 queues), `depends_on` and `lifecycle`. |
+
+**What you build:** a security group with one inbound rule, an IAM role, a report file in a bucket made with the CLI, 3 feature-flag parameters, 2 worker queues and 2 more parameters for the `lifecycle` and `depends_on` examples.
+
+**What you'll be able to do by the end:**
+
+- Choose between `resource` and `data` for any situation.
+- Use values from data sources (account, region, VPC, AMI) in resources.
+- Make many copies of a resource with `count` and `for_each`, and know when to use which.
+- Control ordering and changes with `depends_on` and `lifecycle`.
+- Explain regions, AZs, VPCs, subnets, security groups, IAM roles and AMIs.
+
 ## 4.1 Resource vs data
 
 | | `resource` block | `data` block |

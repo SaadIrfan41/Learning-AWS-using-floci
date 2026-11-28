@@ -19,7 +19,26 @@ Everything here runs in **Windows PowerShell** on Windows 11. You never open a L
 | 8 | [The core commands](08-commands.md) | `fmt`, `validate`, `init`, `plan`, `apply`, `destroy`, `state`, `output`, `console`; drift | `08-commands` |
 | 9 | [What Floci and the Floci UI cannot show (yet)](09-floci-limitations.md) | Differences from real AWS you will meet in these labs | — |
 
-Do the chapters in order. Each builds on the one before.
+Do the chapters in order. Each builds on the one before. Every chapter starts with **About this lab**: its purpose, the AWS services it uses, and what you'll be able to do by the end.
+
+## AWS services you meet in these labs
+
+| Short name | Stands for | In one sentence | Floci UI page | Chapters |
+|---|---|---|---|---|
+| **S3** | Simple Storage Service | Stores files (objects) in buckets | Storage | 1, 3, 4 |
+| **STS** | Security Token Service | Says who you are; hands out temporary credentials for roles | — | 1, 6 |
+| **SQS** | Simple Queue Service | A message queue: senders put messages in, receivers pull them out later | SQS | 2, 4, 5, 7, 8 |
+| **SSM Parameter Store** | Systems Manager Parameter Store | Stores configuration values and encrypted secrets under path-like names | Parameter Store | 2, 4, 6, 7, 8 |
+| **DynamoDB** | (product name) | A serverless NoSQL database of key-value items | DynamoDB | 2 |
+| **CloudWatch Logs** | (CloudWatch = AWS monitoring) | Collects application logs in log groups, with a retention period | CloudWatch Logs | 3 |
+| **VPC** | Virtual Private Cloud | Your private network in AWS, split into subnets (one AZ each) | Networking | 4 |
+| **Security group** | — | A virtual firewall with inbound and outbound rules | Networking | 4 |
+| **IAM** | Identity and Access Management | Who can do what: users, roles and policies | Identity | 4, 6 |
+| **EC2 / AMI** | Elastic Compute Cloud / Amazon Machine Image | Virtual servers / the template a server starts from | Compute | 4 |
+| **SNS** | Simple Notification Service | Publish/subscribe: pushes each message to every subscriber | SNS | 8 |
+| **KMS** | Key Management Service | Manages the encryption keys that protect data such as SecureString parameters | — | 7 |
+
+Terms used everywhere: a **Region** is an AWS location (`us-east-1`). An **AZ** (Availability Zone) is a separate data centre inside a region. An **ARN** (Amazon Resource Name) is the unique ID of a resource. **Tags** are key-value labels on resources.
 
 ## How every lab works
 

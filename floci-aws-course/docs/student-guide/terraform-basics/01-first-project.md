@@ -2,6 +2,26 @@
 
 Lab folder: `labs/terraform-basics/01-first-project` (one file: `main.tf`)
 
+## About this lab
+
+**Purpose:** go through the whole Terraform loop once, from an empty folder to a real resource and back to nothing. You use the simplest AWS service there is, so you can focus on Terraform itself.
+
+**AWS services in this lab**
+
+| Service | Stands for | What it does | Why we use it here |
+|---|---|---|---|
+| **S3** | **Simple Storage Service** | Stores files ("objects") in containers called **buckets**. Each bucket name is unique, and each object has a **key** (its path, such as `hello.txt`). Websites, backups, logs and app uploads usually live in S3. | Easy to see: you create a bucket and a text file in it, then find both in the Floci UI. |
+| **STS** | **Security Token Service** | Answers "who am I?" (`GetCallerIdentity`) and hands out temporary credentials. | Not created. The provider calls it on every run to check your account (000000000000). |
+
+**What you build:** one S3 bucket `tf-lab01-notes`, holding one file `hello.txt`.
+
+**What you'll be able to do by the end:**
+
+- Explain what Terraform does and what the state file is for.
+- Run `init`, `plan`, `apply` and `destroy`, and read their output.
+- Find what you created in the Floci UI and with the AWS CLI.
+- Change a resource and watch Terraform update it instead of recreating everything.
+
 ## 1.1 What Terraform is
 
 **Terraform** is a tool for *Infrastructure as Code*. You **describe** the infrastructure you want in text files (`.tf` files). Terraform compares that description with what really exists, then creates, changes or deletes things until they match.
@@ -20,7 +40,7 @@ write .tf files → terraform init → terraform plan → terraform apply → (l
 |---|---|
 | `terraform init` | Prepares the folder: downloads the providers the code needs. Run once per folder (and again after changing providers). |
 | `terraform plan` | Shows what *would* change. Changes nothing. |
-| `terraform apply` | Shows the plan again, asks "yes?", then makes the changes. |
+| `terraform apply` | Shows the plan again, asks "yes?", then makes the changes. With `-auto-approve` it doesn't ask. |
 | `terraform destroy` | Deletes everything this folder's state knows about. |
 
 ## 1.2 Read the code
@@ -130,6 +150,29 @@ bucket_name = "tf-lab01-notes"
 
 Notice the **order**: the bucket first, then the object. Terraform worked that out from the reference `aws_s3_bucket.notes.id`.
 
+### Skip the question: -auto-approve
+
+`-auto-approve` makes `apply` go ahead **without** asking `Enter a value:`. Terraform still prints the plan, then makes the changes right away:
+
+```powershell
+terraform apply -auto-approve
+```
+
+```
+aws_s3_bucket.notes: Refreshing state... [id=tf-lab01-notes]
+aws_s3_object.hello: Refreshing state... [id=tf-lab01-notes/hello.txt]
+
+No changes. Your infrastructure matches the configuration.
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+```
+
+(Nothing changed here because you already applied. Section 1.5 uses it on a real change.)
+
+`destroy` takes it too: `terraform destroy -auto-approve` deletes everything without asking.
+
+**When to use it:** in scripts and CI pipelines, where nobody is there to type `yes`, and in these labs once you have **read the plan** with `terraform plan`. **When not to:** on anything important without reading the plan first. The `yes` prompt is your last chance to stop a mistake, and `-auto-approve` removes it. A safer pattern for real projects is a saved plan (`terraform plan "-out=x.tfplan"`, then `terraform apply x.tfplan`), which applies exactly what you reviewed. Chapter 8 shows it.
+
 ## 1.4 Look at it
 
 **UI:** open http://localhost:4500 → **Storage**. Click `tf-lab01-notes`. The details pane shows its tag `Lab = 01-first-project`, and the **Objects** list below shows `hello.txt` (31 B).
@@ -156,7 +199,20 @@ A new file appeared in the lab folder: **`terraform.tfstate`**. Open it in an ed
 terraform plan
 ```
 
-The plan shows `~ update in-place` for `aws_s3_object.hello` and `content` changing. Apply it with `terraform apply`, then read the file again with `aws s3 cp s3://tf-lab01-notes/hello.txt -`. In the UI (after **Refresh**), the size of `hello.txt` changes to 12 B.
+The plan shows `~ update in-place` for `aws_s3_object.hello` and `content` changing. You have read the plan, so apply it without the prompt:
+
+```powershell
+terraform apply -auto-approve
+```
+
+```
+aws_s3_object.hello: Modifying... [id=tf-lab01-notes/hello.txt]
+aws_s3_object.hello: Modifications complete after 0s [id=tf-lab01-notes/hello.txt]
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+```
+
+Then read the file again with `aws s3 cp s3://tf-lab01-notes/hello.txt -`. In the UI (after **Refresh**), the size of `hello.txt` changes to 12 B.
 
 **Try it:** run `terraform apply` again without changing anything. Terraform says `No changes. Your infrastructure matches the configuration.` Running it twice is safe: this is called **idempotent**.
 
@@ -167,6 +223,8 @@ terraform destroy
 ```
 
 Type `yes`. Terraform deletes the object first, then the bucket (the reverse order of creation). **UI:** refresh Storage: the bucket is gone.
+
+(`terraform destroy -auto-approve` does the same without asking. Use it only when you are sure you are in the right folder: it deletes everything in that folder's state.)
 
 ## 1.7 Troubleshooting
 
