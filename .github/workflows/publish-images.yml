@@ -7,9 +7,9 @@
 #   ghcr.io/<owner>/todo-backend:<version>   and   ghcr.io/<owner>/todo-frontend:<version>
 # (<version> = the tag without the "v"; <owner> = the repository owner in lowercase).
 #
-# After the FIRST publish, make both packages public once (GitHub -> your profile -> Packages ->
-# todo-backend / todo-frontend -> Package settings -> Change visibility -> Public), so students can
-# pull them without logging in.
+# Visibility: a package first published by a workflow takes the visibility of its repository. This repo
+# is public, so the images are public too: on 2026-11-29 an anonymous `docker pull` worked right after
+# the first run. If a package ever shows Private, change it under Packages -> Package settings.
 #
 # Authentication: the workflow's own GITHUB_TOKEN with `packages: write`. No secrets to set up.
 # Actions are pinned to the commit of a release (tag in the comment). Checked 2026-11-29.

@@ -40,6 +40,22 @@ The chapters' resources add up to 71, the number `destroy` and the fresh rebuild
 | User data on Floci takes 2–3 minutes (not 1–2) | Chapter 20 says so, in the text and the troubleshooting table |
 | PowerShell output files had a BOM that ended up in chapter 19 | Removed; `fill_outputs` snippets are checked for U+FEFF |
 
+## GHCR images (chapter 16, way A)
+
+Tag `v1.0.0` ran `.github/workflows/publish-images.yml` (run 46219890835, both jobs succeeded). It published:
+
+- `ghcr.io/saadirfan41/todo-backend:1.0.0` (`sha256:c99916ea…`, amd64)
+- `ghcr.io/saadirfan41/todo-frontend:1.0.0` (`sha256:69e5d551…`, amd64)
+
+Checks:
+
+- Both images pulled **without logging in** (empty Docker config), so they are public.
+- Pushed to Floci ECR, the digests were the same.
+- The running services moved to these images (as tag `1.0.0-ghcr`): both targets healthy, **smoke test 27/27**.
+- Then back to `1.0.0` and the test tag deleted. Plan: no changes; smoke 27/27.
+
+Output: `out/ghcr-*.txt`.
+
 ## Instructor stack
 
 `infra/` was overwritten with the guide's code (the two now match exactly: `diff -rq` with only lock and state files excluded). It uses the same state key as the student project, so it now manages the running stack: `terraform plan` in `infra/bootstrap` and `infra/envs/local` → **No changes**. http://localhost:8080 serves the app (smoke 27/27). Dropped from `infra/`: the unused outputs `network.app_subnet_ids`/`db_subnet_ids`/`public_subnet_ids` and `database.service_name`, and the provider endpoints for autoscaling, cloudwatch, dynamodb, rds, route53 and sns. Add them back with the later steps that use them.
@@ -48,7 +64,6 @@ The chapters' resources add up to 71, the number `destroy` and the fresh rebuild
 
 ## Not verified
 
-- **Chapter 16 way A (GHCR pull):** the images aren't published yet. Replace `<owner>` in chapter 16.4 once they are.
 - On real AWS, the "both sides" exercise (chapter 20) should show ALLOWED with `ec2_lab_db_allows_lab=true`. It can't be shown on Floci.
 
 ## Regenerate
