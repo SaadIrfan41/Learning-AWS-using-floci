@@ -181,13 +181,13 @@ ecr_repository_urls = {
 
 You need two images on your laptop: `todo-backend:1.0.0` and `todo-frontend:1.0.0`. **Use way A.** Use way B only if your instructor tells you to, or if GHCR can't be reached.
 
-**A. Pull the published images from GHCR.** Your instructor gives you the owner name (`<owner>` below):
+**A. Pull the published images from GHCR.** The course publishes them there (public, no login needed):
 
 ```powershell
-docker pull ghcr.io/<owner>/todo-backend:1.0.0
-docker pull ghcr.io/<owner>/todo-frontend:1.0.0
-docker tag ghcr.io/<owner>/todo-backend:1.0.0 todo-backend:1.0.0
-docker tag ghcr.io/<owner>/todo-frontend:1.0.0 todo-frontend:1.0.0
+docker pull ghcr.io/saadirfan41/todo-backend:1.0.0
+docker pull ghcr.io/saadirfan41/todo-frontend:1.0.0
+docker tag ghcr.io/saadirfan41/todo-backend:1.0.0 todo-backend:1.0.0
+docker tag ghcr.io/saadirfan41/todo-frontend:1.0.0 todo-frontend:1.0.0
 ```
 
 **B. Build them from the code in `app\`.** Run from the repository root. It takes a few minutes the first time:
@@ -295,7 +295,7 @@ docker tag todo-backend:1.0.0 "$($repos.'todo-backend'):1.0.0"
 
 | You see | Why | Fix |
 |---|---|---|
-| `denied: requested access to the resource is denied` from GHCR | The packages aren't public yet, or `<owner>` is wrong | Ask your instructor; or use way B |
+| `denied` or `not found` from `ghcr.io` | The image name or tag is mistyped, or the images aren't public yet | Check the commands in 16.4 way A; or use way B |
 | `no basic auth credentials` on push | You skipped `docker login` | Run the login line again |
 | `tag invalid: The image tag '1.0.0' already exists` | Immutable tags (section 16.6) | Push new code under a new tag, e.g. `1.0.1` |
 | `only the available single-platform image was pushed` | The image has several platforms, and Docker pushes the one you have | Expected; nothing to fix |
