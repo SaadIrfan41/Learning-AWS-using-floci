@@ -1,7 +1,6 @@
-# The local (Floci) environment. Each module builds one part of the architecture.
-# Modules are added step by step: network (Step 5), NACLs (6), storage (7), security (8-9), registry (10), cluster + database (11), backend (12), load balancer + frontend (13), EC2 lab (9b), ...
+# The local (Floci) environment. Each chapter adds one module block below.
 
-# Step 5: VPC, subnets, internet gateway, NAT gateway, route tables.
+# Chapter 11: VPC, subnets, internet gateway, NAT gateway, route tables.
 module "network" {
   # Path to the module folder, relative to this file.
   source = "../../modules/network"
@@ -11,47 +10,46 @@ module "network" {
   subnets    = var.subnets
   nat_subnet = var.nat_subnet
 
-  # Step 6 test switch, normally false. Run with -var="nacl_db_deny_test=true" to add the DENY rule.
+  # Chapter 12 test switch, normally false. Run with "-var=nacl_db_deny_test=true" to add the DENY rules.
   nacl_db_deny_test = var.nacl_db_deny_test
 }
 
-# Step 7: S3 bucket for todo attachments. (The Terraform state bucket lives in infra/bootstrap.)
+# Chapter 13: S3 bucket for todo attachments. (The Terraform state bucket lives in bootstrap/.)
 module "storage" {
   source = "../../modules/storage"
 
   bucket_name = "${var.name}-attachments"
-  # Classroom setting: allow `terraform destroy` to remove the bucket with its files (Step 16).
+  # Classroom setting: let `terraform destroy` remove the bucket with its files (chapter 21).
   force_destroy = true
 }
 
-# Step 8: IAM roles for the ECS tasks. Step 9: security groups.
+# Chapter 14: IAM roles for the ECS tasks. (Chapter 15 adds the security groups to this module.)
 module "security" {
   source = "../../modules/security"
 
   name   = var.name
   vpc_id = module.network.vpc_id
-  # Step 9 test switch, normally true. -var="db_allow_backend=false" removes backend -> db.
+  # Test switch, normally true. "-var=db_allow_backend=false" removes backend -> db (chapter 19).
   db_allow_backend       = var.db_allow_backend
   attachments_bucket_arn = module.storage.bucket_arn
-  # Classroom: allow `aws sts assume-role` on the task roles so students can test them (Step 8).
+  # Classroom: allow `aws sts assume-role` on the task roles so you can test them (chapter 14).
   allow_role_testing = true
   # FLOCI ONLY: Floci's load balancer sends from the Floci container, which has this fixed address
   # (floci/compose.yaml, ipv4_address). Delete this line on real AWS.
   floci_alb_source_cidr = "172.30.0.10/32"
 }
 
-# Step 10: private ECR repositories for the app images (copied from GHCR by students).
+# Chapter 16: private ECR repositories for the app images.
 module "registry" {
   source = "../../modules/registry"
 
   repositories = ["${var.name}-frontend", "${var.name}-backend"]
-  # Step 10 test switch, normally 10. -var="ecr_keep_images=2" shows the lifecycle rule expiring images.
-  keep_images = var.ecr_keep_images
-  # Classroom setting: allow `terraform destroy` to remove repositories that still hold images (Step 16).
+  keep_images  = var.ecr_keep_images
+  # Classroom setting: let `terraform destroy` remove repositories that still hold images (chapter 21).
   force_delete = true
 }
 
-# Step 11: the ECS cluster and the private DNS namespace (todo.local) every app service uses.
+# Chapter 17: the ECS cluster and the private DNS namespace (todo.local) every app service uses.
 module "cluster" {
   source = "../../modules/cluster"
 
@@ -60,7 +58,7 @@ module "cluster" {
   namespace = "${var.name}.local"
 }
 
-# Step 11: Postgres as an ECS service, data on EFS, password in SSM, reachable as db.todo.local.
+# Chapter 17: Postgres as an ECS service, data on EFS, password in SSM, reachable as db.todo.local.
 module "database" {
   source = "../../modules/database"
 
@@ -68,17 +66,17 @@ module "database" {
   cluster_arn           = module.cluster.cluster_arn
   namespace_id          = module.cluster.namespace_id
   namespace_name        = module.cluster.namespace_name
-  subnet_ids            = [for k, id in module.network.subnet_ids : id if startswith(k, "db-")]
+  subnet_ids            = { for k, id in module.network.subnet_ids : k => id if startswith(k, "db-") }
   db_security_group_id  = module.security.security_group_ids["db"]
   efs_security_group_id = module.security.security_group_ids["efs"]
   execution_role_arn    = module.security.task_execution_role_arn
-  # Official Postgres image (Alpine variant), pinned to an exact version. See versions.md.
+  # Official Postgres image (Alpine variant), pinned to an exact version.
   image            = "public.ecr.aws/docker/library/postgres:17.12-alpine"
   db_name          = var.name
   password_version = var.db_password_version
 }
 
-# Step 13: the Application Load Balancer. /api/* goes to the backend, everything else to the frontend.
+# Chapter 18: the Application Load Balancer. /api/* goes to the backend, everything else to the frontend.
 module "loadbalancer" {
   source = "../../modules/loadbalancer"
 
@@ -94,7 +92,7 @@ module "loadbalancer" {
   path_rules     = { backend = ["/api/*"] }
 }
 
-# Step 12: the FastAPI backend as an ECS service.
+# Chapter 19: the FastAPI backend as an ECS service.
 module "backend" {
   source = "../../modules/backend"
 
@@ -120,7 +118,7 @@ module "backend" {
   }
 }
 
-# Step 13: the React frontend (nginx) as an ECS service.
+# Chapter 19: the React frontend (nginx) as an ECS service.
 module "frontend" {
   source = "../../modules/frontend"
 
@@ -134,8 +132,8 @@ module "frontend" {
   desired_count      = var.frontend_count
 }
 
-# Step 9b: EC2 lab (one instance, user data, tags, SSM Run Command, egress rules).
-# Off by default. Turn it on in terraform.tfvars with ec2_lab_enabled = true for the lab, off again after.
+# Chapter 20: EC2 side lab (one instance, user data, SSM Run Command, egress rules).
+# Off by default. Turn it on in terraform.tfvars with ec2_lab_enabled = true, and off again after.
 module "ec2_lab" {
   source = "../../modules/ec2-lab"
   count  = var.ec2_lab_enabled ? 1 : 0

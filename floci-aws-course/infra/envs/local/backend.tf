@@ -1,31 +1,18 @@
-# Remote state (Step 7): keep this environment's Terraform state in the S3 bucket made by
-# infra/bootstrap, instead of a terraform.tfstate file on one laptop.
-# Docs (checked 2026-11-26): https://developer.hashicorp.com/terraform/language/backend/s3
-#
-# Why remote state: a team shares one copy of the truth, old versions are kept (bucket versioning),
-# and a lock stops two people from running `terraform apply` at the same time.
-#
-# A backend block cannot use variables or locals: Terraform reads it before anything else.
-# That's why the Floci URL is written out in full here.
+# Remote state: keep this environment's state in the bucket made by bootstrap/.
+# A backend block cannot use variables or locals (Terraform reads it before anything else),
+# so every value is written out in full.
 
 terraform {
   backend "s3" {
-    # Bucket created by infra/bootstrap.
-    bucket = "floci-course-tfstate"
-    # Path of the state file inside the bucket. One key per environment.
-    key    = "envs/local/terraform.tfstate"
-    region = "us-east-1"
-    # Same local profile as the provider: dummy keys + endpoint_url safety net.
+    bucket  = "floci-course-tfstate"         # made by bootstrap/
+    key     = "envs/local/terraform.tfstate" # path of the state file in the bucket: one per environment
+    region  = "us-east-1"
     profile = "floci"
 
-    # Encrypt the state and lock files at rest.
-    encrypt = true
-    # State locking with a small "<key>.tflock" object in the same bucket. S3 only creates it if it
-    # does not exist yet (a conditional write), so a second `terraform apply` must wait.
-    # This replaces the older DynamoDB lock table, which Terraform now marks as deprecated.
-    use_lockfile = true
+    encrypt      = true # encrypt the state file at rest
+    use_lockfile = true # lock with a "<key>.tflock" object while a command runs
 
-    # Send the backend's S3 and STS calls to Floci, with path-style URLs (see providers.tf).
+    # The backend has its own connection settings, separate from the provider's.
     endpoints = {
       s3  = "http://localhost:4566"
       sts = "http://localhost:4566"

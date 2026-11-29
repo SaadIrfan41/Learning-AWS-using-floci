@@ -52,4 +52,6 @@ General UI behaviour:
 
 ## 9.4 Things these labs don't use yet
 
-The course's later steps use more services (ECS, ECR, EFS, EC2, load balancers ...). Their Floci limitations are listed in those steps. One to know already: in Floci, security-group rules are **checked** only for some traffic. The course's network steps show exactly which rules are enforced.
+Part 2 uses more services (ECS, ECR, EFS, EC2, load balancers ...). Their Floci limitations are explained where you meet them, and collected in Part 2's chapter 21.5. One to know already: in Floci, security-group rules are **checked** only for some traffic. Part 2 shows exactly which rules are enforced.
+
+Next: [Part 2: Deploy the todo app](../deploy-the-app/README.md).

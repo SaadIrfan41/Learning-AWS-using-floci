@@ -1,14 +1,6 @@
-# Network ACL for the database subnets (Step 6).
-# Docs (checked 2026-11-26):
-#   AWS provider 6.74.0: aws_network_acl (inline ingress/egress rules + subnet_ids)
-#   Floci: https://floci.io/floci/services/ec2/ says SG enforcement "does not emulate ... NACLs":
-#   Floci STORES these rules and shows them, but does not filter packets with them.
-#
-# NACL vs security group (what students must remember):
-#   - A NACL protects a whole SUBNET; a security group protects one network interface (task/instance).
-#   - A NACL is STATELESS: return traffic needs its own rule. A security group is stateful.
-#   - NACL rules are checked in number order and the first match wins; there are ALLOW and DENY rules.
-#   - Anything no rule matches is denied by the built-in last rule ("*").
+# Network ACL for the database subnets.
+# Floci note: Floci STORES these rules and shows them through the API, but does not filter packets
+# with them. On real AWS they are enforced.
 
 locals {
   # CIDRs of the app subnets: the only places allowed to talk to the database.
@@ -22,8 +14,8 @@ resource "aws_network_acl" "db" {
   # Attaching the NACL to a subnet replaces that subnet's link to the VPC's default NACL.
   subnet_ids = local.db_subnet_ids
 
-  # TEST ONLY (Step 6): when var.nacl_db_deny_test is true, add a DENY for Postgres from the app
-  # subnets with a LOWER number (50) than the allow rules (100+), so it is checked first and wins.
+  # TEST ONLY: when var.nacl_db_deny_test is true, add a DENY for Postgres from the app subnets
+  # with a LOWER number (50) than the allow rules (100+), so it is checked first and wins.
   # On real AWS this cuts the backend off from the database. "dynamic" creates the block 0 or n times.
   dynamic "ingress" {
     for_each = var.nacl_db_deny_test ? local.app_cidrs : []

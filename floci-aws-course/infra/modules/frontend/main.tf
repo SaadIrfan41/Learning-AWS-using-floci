@@ -1,7 +1,6 @@
-# Frontend module (Step 13): nginx serving the built React app, as an ECS service.
+# Frontend module: nginx serving the built React app, as an ECS service.
 # It needs no settings, no secrets and no task role: it only serves files. The browser calls /api/*
 # on the ALB, so the frontend tasks never talk to the backend or the database.
-# Docs (checked 2026-11-29): AWS provider 6.74.0: aws_ecs_task_definition, aws_ecs_service
 
 variable "name" {
   description = "Prefix for resource names, e.g. todo"

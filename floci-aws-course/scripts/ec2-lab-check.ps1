@@ -1,6 +1,6 @@
-# Step 9b (EC2 lab): run checks INSIDE the lab instance with SSM Run Command and print the results.
-# Usage, from infra\envs\local after `. ..\..\..\floci\env.ps1`:
-#   ..\..\..\scripts\ec2-lab-check.ps1
+# EC2 side lab (guide chapter 20): run checks INSIDE the lab instance with SSM Run Command and print the results.
+# Usage: from the folder you run terraform in (labs\todo-app\envs\local), after `. .\floci\env.ps1` in the repo root:
+#   ..\..\..\..\scripts\ec2-lab-check.ps1
 # What it does (the same two AWS CLI calls you would type yourself):
 #   1. aws ssm send-command --document-name AWS-RunShellScript --instance-ids <id> --parameters commands=[...]
 #      -> SSM delivers a shell script to the instance's agent and returns a CommandId.
@@ -24,7 +24,7 @@ $params = Join-Path $env:TEMP "ec2-lab-check.json"
 
 Write-Host "aws ssm send-command --document-name AWS-RunShellScript --instance-ids $instance ..." -ForegroundColor DarkGray
 $commandId = aws ssm send-command --document-name AWS-RunShellScript --instance-ids $instance `
-    --parameters "file://$params" --comment "Step 9b lab check" --query Command.CommandId --output text
+    --parameters "file://$params" --comment "EC2 lab check" --query Command.CommandId --output text
 
 Write-Host "aws ssm get-command-invocation --command-id $commandId --instance-id $instance" -ForegroundColor DarkGray
 for ($i = 0; $i -lt 30; $i++) {

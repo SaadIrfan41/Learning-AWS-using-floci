@@ -1,4 +1,4 @@
-# Inputs for the network module. The values themselves live in infra/envs/local/terraform.tfvars,
+# Inputs for the network module. The values themselves live in envs/local/terraform.tfvars,
 # so the same module could build a second environment with different numbers.
 
 variable "name" {
@@ -30,13 +30,13 @@ variable "subnets" {
   }
 }
 
-variable "nacl_db_deny_test" {
-  description = "Step 6 test switch: true adds a DENY for Postgres from the app subnets to the db NACL."
-  type        = bool
-  default     = false
-}
-
 variable "nat_subnet" {
   description = "Key of the public subnet that holds the single NAT gateway (one NAT keeps costs low on real AWS)."
   type        = string
+}
+
+variable "nacl_db_deny_test" {
+  description = "Test switch: true adds a DENY for Postgres from the app subnets to the db NACL."
+  type        = bool
+  default     = false
 }

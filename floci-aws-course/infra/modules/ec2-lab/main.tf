@@ -1,11 +1,7 @@
-# EC2 lab module (Step 9b): one Amazon Linux 2023 instance to learn the EC2 basics
+# EC2 lab module: one Amazon Linux 2023 instance to learn the EC2 basics
 # (AMI, instance type, user data, tags, instance profile, SSM Run Command) and OUTBOUND (egress)
-# security-group rules. The todo app itself runs on ECS (decision D3+D4, DECISIONS.md).
-# Docs (checked 2026-11-27):
-#   AWS provider 6.74.0: aws_instance, aws_iam_instance_profile, data aws_ssm_parameter,
-#     aws_vpc_security_group_egress_rule / _ingress_rule
-#   Floci EC2: https://floci.io/floci/services/ec2/   Floci SSM: https://floci.io/floci/services/ssm/
-# Floci 2.5.0 notes (evidence/step09b/REPORT.md):
+# security-group rules. The todo app itself runs on ECS.
+# Floci 2.5.0 notes:
 #   - Egress rules on the instance's own security group are enforced like on AWS.
 #   - Ingress rules on OTHER groups do not match traffic coming from an instance (Floci sees the
 #     instance's internal Docker address), so "sg-db allows sg-lab" works on AWS but not here.
@@ -165,7 +161,7 @@ resource "aws_instance" "lab" {
   }
 
   # User data: a script that runs once, as root, on the first boot. Here it only writes a file,
-  # so students can check with Run Command that it ran.
+  # so you can check with Run Command that it ran.
   user_data                   = <<-EOT
     #!/bin/bash
     mkdir -p /opt/todo-lab
@@ -175,7 +171,7 @@ resource "aws_instance" "lab" {
 
   tags = {
     Name = "${var.name}-ec2-lab"
-    Lab  = "step-9b"
+    Lab  = "chapter-20"
   }
 }
 

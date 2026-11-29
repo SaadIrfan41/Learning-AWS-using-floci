@@ -1,8 +1,4 @@
 # Network module: one VPC, its subnets, an internet gateway, a NAT gateway and two route tables.
-# Docs (checked 2026-11-26):
-#   AWS provider 6.74.0: aws_vpc, aws_subnet, aws_internet_gateway, aws_eip, aws_nat_gateway,
-#                        aws_route_table, aws_route_table_association
-#   Floci: https://floci.io/floci/services/ec2/ (VPC, subnet, IGW, NAT, EIP, route table actions)
 # Floci note: Floci STORES routes, the IGW and the NAT gateway so you can see and inspect them, but it
 # does not route packets through them. On real AWS they decide where traffic can go.
 

@@ -1,9 +1,6 @@
-# Load balancer module (Step 13): the single public entrance of the app.
+# Load balancer module: the single public entrance of the app.
 #   browser --80--> ALB --/api/*--> target group "backend"  (port 8000)
 #                       --the rest--> target group "frontend" (port 80)
-# Docs (checked 2026-11-29):
-#   AWS provider 6.74.0: aws_lb, aws_lb_target_group, aws_lb_listener, aws_lb_listener_rule
-#   Floci: https://floci.io/floci/services/elb/
 # Floci 2.5.0: the ALB runs inside the Floci container. floci/compose.yaml publishes its port 80 as
 # http://localhost:8080. Its security group is stored but not enforced.
 

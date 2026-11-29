@@ -1,11 +1,7 @@
 # Storage module: the S3 bucket that holds todo attachments (images and PDFs users upload).
-# Docs (checked 2026-11-26):
-#   AWS provider 6.74.0: aws_s3_bucket, aws_s3_bucket_versioning,
-#     aws_s3_bucket_server_side_encryption_configuration, aws_s3_bucket_public_access_block,
-#     aws_s3_bucket_ownership_controls
-#   Floci S3: https://floci.io/floci/services/s3/
-# The backend task uploads and downloads files through the S3 API (Step 12). Users never get
-# direct bucket access, so the bucket stays fully private.
+# The backend task uploads and downloads files through the S3 API. Users never get direct
+# bucket access, so the bucket stays fully private.
+# A small module can keep its variables, resources and outputs in one file.
 
 variable "bucket_name" {
   description = "Name of the attachments bucket"
@@ -70,6 +66,6 @@ output "bucket_name" {
 }
 
 output "bucket_arn" {
-  description = "ARN of the attachments bucket (used in IAM policies in Step 8)"
+  description = "ARN of the attachments bucket (used in IAM policies, chapter 14)"
   value       = aws_s3_bucket.attachments.arn
 }

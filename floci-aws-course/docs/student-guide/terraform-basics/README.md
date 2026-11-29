@@ -19,6 +19,8 @@ Everything here runs in **Windows PowerShell** on Windows 11. You never open a L
 | 8 | [The core commands](08-commands.md) | `fmt`, `validate`, `init`, `plan`, `apply`, `destroy`, `state`, `output`, `console`; drift | `08-commands` |
 | 9 | [What Floci and the Floci UI cannot show (yet)](09-floci-limitations.md) | Differences from real AWS you will meet in these labs | — |
 
+Then continue with [Part 2: Deploy the todo app](../deploy-the-app/README.md), chapters 10–21.
+
 Do the chapters in order. Each builds on the one before. Every chapter starts with **About this lab**: its purpose, the AWS services it uses, and what you'll be able to do by the end.
 
 ## AWS services you meet in these labs

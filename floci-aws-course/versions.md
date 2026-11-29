@@ -32,5 +32,7 @@ Docker Desktop still uses WSL2 under the hood to run its Linux VM. Students do n
 | Frontend | React 19.3.1, React Router 8.5.3, TanStack Query 5.108.4, React Hook Form 7.92.0, @hookform/resolvers 7.0.9, Zod 4.6.7, Tailwind CSS 4.3.5 |
 | Frontend tools | Vite 8.4.0, TypeScript 6.0.3, Vitest 5.1.2, Testing Library (React 16.3.3), ESLint 10.16.0, typescript-eslint 8.74.0, Prettier 3.10.1 |
 
+App image tags: `todo-backend:1.0.0` and `todo-frontend:1.0.0` (guide Part 2). On Floci they are built from `app/` and pushed to Floci ECR; the GHCR copies (`ghcr.io/<owner>/todo-*:1.0.0`) are not published yet. The older test tag `1.0.0-rc1` is no longer used.
+
 Two are not the newest on purpose. **Python 3.14**, not 3.15: the FastAPI docs use 3.14, and asyncpg and uvloop do not list 3.15 yet. **TypeScript 6.0.3**, not 7.0.2: typescript-eslint 8.74.0 supports versions below 6.1 only.
 

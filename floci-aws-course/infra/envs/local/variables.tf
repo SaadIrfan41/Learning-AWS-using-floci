@@ -1,7 +1,8 @@
-# Inputs for the local environment. Values are set in terraform.tfvars.
+# Inputs of the local environment. Their values are in terraform.tfvars.
+# Each chapter adds the variables it needs at the end of this file.
 
 variable "name" {
-  description = "Prefix for resource names"
+  description = "Prefix for resource names, e.g. todo"
   type        = string
 }
 
@@ -19,72 +20,72 @@ variable "subnets" {
   }))
 }
 
-variable "nacl_db_deny_test" {
-  description = "Step 6 test: add a DENY for Postgres from the app subnets to the db NACL"
-  type        = bool
-  default     = false
-}
-
-variable "db_allow_backend" {
-  description = "Step 9 test: false removes the backend -> database security group rule"
-  type        = bool
-  default     = true
-}
-
 variable "nat_subnet" {
   description = "Public subnet that holds the NAT gateway"
   type        = string
 }
 
+variable "nacl_db_deny_test" {
+  description = "Chapter 12 test: add a DENY for Postgres from the app subnets to the db NACL"
+  type        = bool
+  default     = false
+}
+
+variable "db_allow_backend" {
+  description = "Chapter 19 test: false removes the backend -> database security group rule"
+  type        = bool
+  default     = true
+}
+
 variable "ecr_keep_images" {
-  description = "Step 10: how many newest images each ECR repository keeps"
+  description = "How many newest images each ECR repository keeps"
   type        = number
   default     = 10
 }
 
 variable "db_password_version" {
-  description = "Step 11: increase by 1 to rotate the database password"
+  description = "Increase by 1 to store a new database password (only used by a new, empty database)"
   type        = number
   default     = 1
 }
 
-variable "ec2_lab_enabled" {
-  description = "Step 9b: create the EC2 lab instance"
-  type        = bool
-  default     = false
-}
-
-variable "ec2_lab_allow_http_out" {
-  description = "Step 9b exercise 1: allow HTTP (80) out from the lab instance"
-  type        = bool
-  default     = false
-}
-
-variable "ec2_lab_allow_db_out" {
-  description = "Step 9b exercise 2: allow Postgres (5432) out from the lab instance to sg-db"
-  type        = bool
-  default     = false
-}
-
-variable "ec2_lab_db_allows_lab" {
-  description = "Step 9b exercise 2: let sg-db accept 5432 from the lab instance (works on AWS, not on Floci 2.5.0)"
-  type        = bool
-  default     = false
-}
-
 variable "app_version" {
-  description = "Steps 12-13: image tag of the backend and frontend in ECR"
+  description = "Image tag of the backend and frontend in ECR (chapter 16)"
   type        = string
 }
 
 variable "backend_count" {
-  description = "Step 12: number of backend tasks"
+  description = "Number of backend tasks"
   type        = number
   default     = 1
 }
 
 variable "frontend_count" {
-  description = "Step 13: number of frontend tasks"
+  description = "Number of frontend tasks"
   type        = number
   default     = 1
+}
+
+variable "ec2_lab_enabled" {
+  description = "Chapter 20: create the EC2 lab instance"
+  type        = bool
+  default     = false
+}
+
+variable "ec2_lab_allow_http_out" {
+  description = "Chapter 20 exercise 1: allow HTTP (80) out from the lab instance"
+  type        = bool
+  default     = false
+}
+
+variable "ec2_lab_allow_db_out" {
+  description = "Chapter 20 exercise 2: allow Postgres (5432) out from the lab instance to sg-db"
+  type        = bool
+  default     = false
+}
+
+variable "ec2_lab_db_allows_lab" {
+  description = "Chapter 20 exercise 2: let sg-db accept 5432 from the lab instance (works on AWS, not on Floci 2.5.0)"
+  type        = bool
+  default     = false
 }

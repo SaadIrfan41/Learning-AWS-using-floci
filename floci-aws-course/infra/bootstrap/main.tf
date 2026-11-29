@@ -1,9 +1,4 @@
 # The Terraform state bucket.
-# Docs (checked 2026-11-26):
-#   Terraform 1.17 S3 backend: https://developer.hashicorp.com/terraform/language/backend/s3
-#     "It is highly recommended that you enable Bucket Versioning on the S3 bucket to allow for
-#      state recovery in the case of accidental deletions and human error."
-#   Floci S3: https://floci.io/floci/services/s3/ (versioning, encryption, public access block)
 
 variable "state_bucket_name" {
   description = "Name of the bucket that stores Terraform state"
@@ -15,8 +10,7 @@ resource "aws_s3_bucket" "state" {
   bucket = var.state_bucket_name
 
   # Protect the state: `terraform destroy` in this folder stops with an error instead of deleting
-  # the bucket (and with it the record of everything Terraform built). Remove this line only when
-  # you really want to delete the state bucket at the end of the course.
+  # the bucket (and with it the record of everything Terraform built).
   lifecycle {
     prevent_destroy = true
   }
@@ -32,7 +26,7 @@ resource "aws_s3_bucket_versioning" "state" {
   }
 }
 
-# Encrypt state files at rest by default (state can contain passwords and other secrets).
+# Encrypt state files at rest (state can contain passwords and other secrets).
 resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
   bucket = aws_s3_bucket.state.id
   rule {
@@ -53,6 +47,6 @@ resource "aws_s3_bucket_public_access_block" "state" {
 }
 
 output "state_bucket" {
-  description = "Put this name in infra/envs/local/backend.tf"
+  description = "The bucket envs/local/backend.tf points at"
   value       = aws_s3_bucket.state.bucket
 }

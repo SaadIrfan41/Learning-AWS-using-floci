@@ -1,8 +1,5 @@
 # Cluster module: the ECS cluster all app tasks run in, and the private DNS namespace they use to
 # find each other (todo.local).
-# Docs (checked 2026-11-27):
-#   AWS provider 6.74.0: aws_ecs_cluster, aws_service_discovery_private_dns_namespace
-#   Floci ECS: https://floci.io/floci/services/ecs/   Floci Cloud Map: https://floci.io/floci/services/cloudmap/
 # An ECS cluster is only a named group of tasks and services. With Fargate there are no servers to manage.
 
 variable "name" {

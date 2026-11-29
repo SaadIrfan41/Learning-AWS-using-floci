@@ -1,10 +1,6 @@
 # Registry module: the private ECR repositories that hold the app images.
-# Docs (checked 2026-11-27):
-#   AWS provider 6.74.0: aws_ecr_repository, aws_ecr_lifecycle_policy
-#   Floci ECR: https://floci.io/floci/services/ecr/
 # On AWS, ECS pulls images from a private registry in the same account, and IAM decides who may
-# push and pull. Students copy the published images (GHCR) into these repositories (Step 10), and
-# the task definitions (Steps 11-13) use the repository_url output directly.
+# push and pull. The task definitions (chapters 17-19) use the repository_url output directly.
 
 variable "repositories" {
   description = "Names of the ECR repositories to create"
@@ -39,7 +35,7 @@ resource "aws_ecr_repository" "this" {
   image_tag_mutability = "IMMUTABLE"
 
   # On AWS this scans each pushed image for known vulnerabilities.
-  # Floci stores the setting but does not scan (see evidence/step10/REPORT.md).
+  # Floci stores the setting but does not scan.
   image_scanning_configuration {
     scan_on_push = true
   }
@@ -48,7 +44,7 @@ resource "aws_ecr_repository" "this" {
 }
 
 # Expire old images automatically so the registry does not grow forever (storage costs money on AWS).
-# Floci 2.5.0 validates and stores this policy, but its expiry sweep did not run in our test (Step 10 report).
+# Floci 2.5.0 stores this policy, but doesn't delete images with it.
 resource "aws_ecr_lifecycle_policy" "this" {
   for_each   = aws_ecr_repository.this
   repository = each.value.name

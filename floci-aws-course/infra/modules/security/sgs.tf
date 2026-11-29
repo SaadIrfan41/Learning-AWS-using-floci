@@ -1,21 +1,12 @@
-# Security groups (Step 9): one per tier, each allowing only the traffic the tier needs.
-# Docs (checked 2026-11-27):
-#   AWS provider 6.74.0: aws_security_group, aws_vpc_security_group_ingress_rule,
-#     aws_vpc_security_group_egress_rule (one resource per rule: the provider's recommended style)
-#   Floci EC2: https://floci.io/floci/services/ec2/ (FLOCI_NETWORK_SECURITY_GROUP_ENFORCEMENT_ENABLED)
-#
-# The chain (plan Section 4):
+# Security groups: one per tier, each allowing only the traffic the tier needs.
 #   internet --80--> sg-alb --80--> sg-frontend
-#                          --8000--> sg-backend --5432--> sg-db
+#                          --8000--> sg-backend --5432--> sg-db --2049--> sg-efs
 # A rule "from sg-X" means "from any network interface that has sg-X attached". That is better than
 # IP ranges: task IPs change on every restart, the group membership does not.
-#
-# Floci 2.5.0 (Steps 4-5, 12-13): rules between TASKS are enforced. The ALB's own SG is not evaluated.
-# The ALB proxy runs INSIDE the Floci container, which is not a member of sg-alb, so "from sg-alb"
-# never matches and the app is unreachable. The two rules marked "FLOCI ONLY" below fix that by allowing
-# the Floci container's fixed address (evidence/step12-13/03-alb-sg-finding.md).
+# We use one resource per rule (aws_vpc_security_group_ingress_rule / _egress_rule): the style the
+# AWS provider recommends. Inline rules inside aws_security_group are discouraged.
 
-# ---------------------------------------------------------------- the four groups
+# ---------------------------------------------------------------- the groups
 resource "aws_security_group" "alb" {
   name        = "${var.name}-sg-alb"
   description = "Application Load Balancer: HTTP from anywhere"
@@ -44,7 +35,7 @@ resource "aws_security_group" "db" {
   tags        = { Name = "${var.name}-sg-db", Tier = "db" }
 }
 
-# Step 11: the EFS mount targets that hold the database files.
+# The EFS mount targets that hold the database files (chapter 17).
 resource "aws_security_group" "efs" {
   name        = "${var.name}-sg-efs"
   description = "EFS mount targets: NFS from the database task only"
@@ -85,8 +76,10 @@ resource "aws_vpc_security_group_ingress_rule" "backend_from_alb" {
 }
 
 # FLOCI ONLY: the load balancer -> frontend and backend, from the Floci container's address.
+# Floci runs the load balancer INSIDE its own container, which is not a member of sg-alb, so the two
+# "from sg-alb" rules above never match on Floci. These rules allow exactly that one address.
 # Only created when var.floci_alb_source_cidr is set (envs/local). On real AWS leave it null: the
-# "from sg-alb" rules above are enough there, and these rules disappear.
+# "from sg-alb" rules are enough there, and these rules disappear.
 # The address is a /32 (one address): the frontend tasks are on the same Docker network, so a wider
 # range would let the frontend reach the backend directly, which the design forbids.
 resource "aws_vpc_security_group_ingress_rule" "floci_alb_to_tier" {
@@ -105,7 +98,7 @@ resource "aws_vpc_security_group_ingress_rule" "floci_alb_to_tier" {
 }
 
 # Backend -> database on 5432. Nothing else may reach the database.
-# Step 9 test switch: var.db_allow_backend = false removes this rule, to watch the backend lose access.
+# Test switch: var.db_allow_backend = false removes this rule, to watch the backend lose access (chapter 19).
 resource "aws_vpc_security_group_ingress_rule" "db_from_backend" {
   count = var.db_allow_backend ? 1 : 0
 
@@ -118,7 +111,7 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_backend" {
 }
 
 # Database task -> EFS on NFS port 2049, so Postgres can mount its data volume.
-# Floci 2.5.0: stored, NOT enforced (Floci backs EFS volumes with a local Docker volume, no NFS; Step 11).
+# Floci note: stored, not enforced (Floci keeps EFS files in a local Docker volume, without NFS).
 resource "aws_vpc_security_group_ingress_rule" "efs_from_db" {
   security_group_id            = aws_security_group.efs.id
   description                  = "NFS from the database task"

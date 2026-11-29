@@ -1,11 +1,5 @@
-# IAM roles for the ECS tasks (Step 8). Security groups are added to this module in Step 9.
-# Docs (checked 2026-11-26):
-#   AWS provider 6.74.0: aws_iam_role, aws_iam_role_policy, aws_iam_role_policy_attachment,
-#     data aws_iam_policy_document
-#   Floci IAM: https://floci.io/floci/services/iam/ (FLOCI_SERVICES_IAM_ENFORCEMENT_ENABLED; sessions
-#     from sts:AssumeRole are evaluated against the role's policies; AWS managed policies are seeded)
-#
-# ECS uses TWO roles per task, and students often mix them up:
+# IAM roles for the ECS tasks.
+# ECS uses TWO roles per task:
 #   1. Task EXECUTION role: used by ECS itself BEFORE your code runs: pull the image from ECR,
 #      create the log stream, read the secrets that go into environment variables.
 #   2. Task role: used by YOUR CODE while it runs, e.g. the backend uploading a file to S3.
@@ -62,7 +56,7 @@ resource "aws_iam_role_policy_attachment" "task_execution_managed" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
-# Extra permission: read our SSM parameters, so ECS can inject the DB password as a secret (Step 11).
+# Extra permission: read our SSM parameters, so ECS can inject the DB password as a secret (chapter 17).
 data "aws_iam_policy_document" "task_execution_secrets" {
   statement {
     sid       = "ReadAppSecrets"
@@ -99,7 +93,7 @@ data "aws_iam_policy_document" "backend_task" {
     resources = [var.attachments_bucket_arn]
   }
 
-  # Read app settings under /todo/ (the DB host, the bucket name, ...).
+  # Read app settings under /todo/.
   statement {
     sid       = "ReadAppSettings"
     actions   = ["ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath"]

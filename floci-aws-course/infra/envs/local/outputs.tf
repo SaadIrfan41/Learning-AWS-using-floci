@@ -1,4 +1,5 @@
 # Printed after `terraform apply` and available with `terraform output`.
+# Each chapter adds its outputs below.
 
 output "vpc_id" {
   description = "ID of the course VPC"
@@ -8,6 +9,11 @@ output "vpc_id" {
 output "subnet_ids" {
   description = "Subnet IDs by name"
   value       = module.network.subnet_ids
+}
+
+output "nat_gateway_id" {
+  description = "ID of the NAT gateway"
+  value       = module.network.nat_gateway_id
 }
 
 output "db_nacl_id" {
@@ -20,11 +26,6 @@ output "attachments_bucket" {
   value       = module.storage.bucket_name
 }
 
-output "security_group_ids" {
-  description = "Security group IDs by tier"
-  value       = module.security.security_group_ids
-}
-
 output "task_execution_role_arn" {
   description = "ECS task execution role"
   value       = module.security.task_execution_role_arn
@@ -35,9 +36,9 @@ output "backend_task_role_arn" {
   value       = module.security.backend_task_role_arn
 }
 
-output "nat_gateway_id" {
-  description = "ID of the NAT gateway"
-  value       = module.network.nat_gateway_id
+output "security_group_ids" {
+  description = "Security group IDs by tier"
+  value       = module.security.security_group_ids
 }
 
 output "ecr_repository_urls" {
@@ -65,16 +66,6 @@ output "db_efs_id" {
   value       = module.database.efs_id
 }
 
-output "ec2_lab" {
-  description = "EC2 lab instance (null when ec2_lab_enabled = false)"
-  value = var.ec2_lab_enabled ? {
-    instance_id       = module.ec2_lab[0].instance_id
-    private_ip        = module.ec2_lab[0].private_ip
-    ami_id            = module.ec2_lab[0].ami_id
-    security_group_id = module.ec2_lab[0].security_group_id
-  } : null
-}
-
 output "alb_dns_name" {
   description = "DNS name of the load balancer"
   value       = module.loadbalancer.dns_name
@@ -83,4 +74,14 @@ output "alb_dns_name" {
 output "app_url" {
   description = "Open this in the browser (floci/compose.yaml publishes the ALB's port 80 as 8080)"
   value       = "http://localhost:8080"
+}
+
+output "ec2_lab" {
+  description = "EC2 lab instance (null when ec2_lab_enabled = false)"
+  value = var.ec2_lab_enabled ? {
+    instance_id       = module.ec2_lab[0].instance_id
+    private_ip        = module.ec2_lab[0].private_ip
+    ami_id            = module.ec2_lab[0].ami_id
+    security_group_id = module.ec2_lab[0].security_group_id
+  } : null
 }
