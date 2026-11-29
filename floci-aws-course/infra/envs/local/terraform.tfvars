@@ -16,5 +16,5 @@ subnets = {
 
 nat_subnet = "public-a"
 
-# Image tag of the todo app in ECR (chapter 16 pushed it).
+# Image tag of the todo app in ECR (chapter 20 pushed it).
 app_version = "1.0.0"

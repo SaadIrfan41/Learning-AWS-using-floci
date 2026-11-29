@@ -35,7 +35,7 @@ resource "aws_security_group" "db" {
   tags        = { Name = "${var.name}-sg-db", Tier = "db" }
 }
 
-# The EFS mount targets that hold the database files (chapter 17).
+# The EFS mount targets that hold the database files (chapter 21).
 resource "aws_security_group" "efs" {
   name        = "${var.name}-sg-efs"
   description = "EFS mount targets: NFS from the database task only"
@@ -98,7 +98,7 @@ resource "aws_vpc_security_group_ingress_rule" "floci_alb_to_tier" {
 }
 
 # Backend -> database on 5432. Nothing else may reach the database.
-# Test switch: var.db_allow_backend = false removes this rule, to watch the backend lose access (chapter 19).
+# Test switch: var.db_allow_backend = false removes this rule, to watch the backend lose access (chapter 23).
 resource "aws_vpc_security_group_ingress_rule" "db_from_backend" {
   count = var.db_allow_backend ? 1 : 0
 

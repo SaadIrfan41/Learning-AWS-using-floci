@@ -26,13 +26,13 @@ variable "nat_subnet" {
 }
 
 variable "nacl_db_deny_test" {
-  description = "Chapter 12 test: add a DENY for Postgres from the app subnets to the db NACL"
+  description = "Chapter 16 test: add a DENY for Postgres from the app subnets to the db NACL"
   type        = bool
   default     = false
 }
 
 variable "db_allow_backend" {
-  description = "Chapter 19 test: false removes the backend -> database security group rule"
+  description = "Chapter 23 test: false removes the backend -> database security group rule"
   type        = bool
   default     = true
 }
@@ -50,7 +50,7 @@ variable "db_password_version" {
 }
 
 variable "app_version" {
-  description = "Image tag of the backend and frontend in ECR (chapter 16)"
+  description = "Image tag of the backend and frontend in ECR (chapter 20)"
   type        = string
 }
 
@@ -67,25 +67,25 @@ variable "frontend_count" {
 }
 
 variable "ec2_lab_enabled" {
-  description = "Chapter 20: create the EC2 lab instance"
+  description = "Chapter 24: create the EC2 lab instance"
   type        = bool
   default     = false
 }
 
 variable "ec2_lab_allow_http_out" {
-  description = "Chapter 20 exercise 1: allow HTTP (80) out from the lab instance"
+  description = "Chapter 24 exercise 1: allow HTTP (80) out from the lab instance"
   type        = bool
   default     = false
 }
 
 variable "ec2_lab_allow_db_out" {
-  description = "Chapter 20 exercise 2: allow Postgres (5432) out from the lab instance to sg-db"
+  description = "Chapter 24 exercise 2: allow Postgres (5432) out from the lab instance to sg-db"
   type        = bool
   default     = false
 }
 
 variable "ec2_lab_db_allows_lab" {
-  description = "Chapter 20 exercise 2: let sg-db accept 5432 from the lab instance (works on AWS, not on Floci 2.5.0)"
+  description = "Chapter 24 exercise 2: let sg-db accept 5432 from the lab instance (works on AWS, not on Floci 2.5.0)"
   type        = bool
   default     = false
 }

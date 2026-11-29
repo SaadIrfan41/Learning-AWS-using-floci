@@ -1,5 +1,5 @@
 #!/bin/bash
-# Instructor tool: format the chapters' code, then rebuild labs/todo-app from chapters 10..N.
+# Instructor tool: format the chapters' code, then rebuild labs/todo-app from chapters 14..N.
 # Keeps .terraform folders, lock files and bootstrap's local state. Usage: rebuild.sh <last chapter number>
 set -e
 cd "$(dirname "$0")/../.."

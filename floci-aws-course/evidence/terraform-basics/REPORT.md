@@ -27,6 +27,18 @@ Versions: Floci 2.5.0, Floci UI 0.8.0, Terraform 1.17.2, AWS provider 6.74.0, AW
 | Locals/outputs (ch 7) | merge/jsonencode OK; `sensitive` hidden in list, shown by name and `-raw`; value in state in plain text; precondition fails with the custom message |
 | Commands (ch 8) | fmt, validate (needs init), plan -out/show/apply, stale plan refused, state list/show, output, console, drift from **UI tag edit** and CLI detected and reverted, -refresh-only, -replace, plan -destroy, destroy |
 
+
+## Chapters 10 to 13 (added 2026-11-29)
+
+Lab folders `labs/terraform-basics/10-variables`, `11-collections`, `12-modules`, `13-remote-state`. Output in `10-*.txt` to `13-*.txt` here, raw; `python -I tools/clean.py <file>` prints one without the PowerShell error wrappers, BOM, CRLF and `Refreshing` lines.
+
+| Check | Result |
+|---|---|
+| Variables (ch 10) | 4 added / 4 destroyed. Validation refuses a bad environment, retention days, CIDR and type; a missing required variable → `No value for required variable`; precedence default < `TF_VAR_` < `terraform.tfvars` < `-var-file` / `-var` (`TF_VAR_` loses to tfvars); `nullable` + `coalesce`; a sensitive variable can't feed a plain output ("Output refers to sensitive values") but is in the state |
+| Collections (ch 11) | 12 resources: subnets from a map of objects, filtered map with `startswith`, SG rules keyed by port, `dynamic "statement"` plus an optional one, IGW with on/off `count`. Removing one map key destroys only that subnet. `pitfall.tf.off`: `toset` of IDs → `Invalid for_each argument` |
+| Modules (ch 12) | 11 resources from 2 local modules called 5 ways (single, `for_each`, `count`, wired outputs). SNS publish → SQS receive works. Missing argument, no `init` and a bad name each give the expected error |
+| Remote state (ch 13) | Bootstrap bucket with versioning, AES256, Block Public Access. `init -migrate-state` moves local state to S3; a second apply during a running one → lock error (HTTP 412); plain secret visible in state, ephemeral + `value_wo` secret absent; rotating `password_version` adds a state version. All destroyed |
+
 ## Findings added to the guide
 
 - **UI gaps:** no region picker (us-east-1 only); SSM values withheld (`valueWithheld: true`); SQS tags and redrive not shown; log-group tags not shown; IAM inline policies not shown; S3 object content not previewed. Each chapter gives the CLI alternative. All listed in chapter 9.

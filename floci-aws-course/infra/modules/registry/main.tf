@@ -1,6 +1,6 @@
 # Registry module: the private ECR repositories that hold the app images.
 # On AWS, ECS pulls images from a private registry in the same account, and IAM decides who may
-# push and pull. The task definitions (chapters 17-19) use the repository_url output directly.
+# push and pull. The task definitions (chapters 21-23) use the repository_url output directly.
 
 variable "repositories" {
   description = "Names of the ECR repositories to create"

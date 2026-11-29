@@ -1,4 +1,4 @@
-# Publish the todo app's images to GitHub Container Registry (GHCR) for the students (guide chapter 16, way A).
+# Publish the todo app's images to GitHub Container Registry (GHCR) for the students (guide chapter 20, way A).
 #
 # Trigger: push a version tag, e.g.
 #   git tag v1.0.0
@@ -59,7 +59,7 @@ jobs:
           # Students run Windows on x86-64, and Floci runs the image as-is.
           platforms: linux/amd64
           push: true
-          # Same as the guide's local build (chapter 16, way B): one plain image per tag, no attestation entries.
+          # Same as the guide's local build (chapter 20, way B): one plain image per tag, no attestation entries.
           provenance: false
           sbom: false
           tags: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}

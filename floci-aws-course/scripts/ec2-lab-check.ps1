@@ -1,4 +1,4 @@
-# EC2 side lab (guide chapter 20): run checks INSIDE the lab instance with SSM Run Command and print the results.
+# EC2 side lab (guide chapter 24): run checks INSIDE the lab instance with SSM Run Command and print the results.
 # Usage: from the folder you run terraform in (labs\todo-app\envs\local), after `. .\floci\env.ps1` in the repo root:
 #   ..\..\..\..\scripts\ec2-lab-check.ps1
 # What it does (the same two AWS CLI calls you would type yourself):

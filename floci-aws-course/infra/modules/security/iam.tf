@@ -56,7 +56,7 @@ resource "aws_iam_role_policy_attachment" "task_execution_managed" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
-# Extra permission: read our SSM parameters, so ECS can inject the DB password as a secret (chapter 17).
+# Extra permission: read our SSM parameters, so ECS can inject the DB password as a secret (chapter 21).
 data "aws_iam_policy_document" "task_execution_secrets" {
   statement {
     sid       = "ReadAppSecrets"

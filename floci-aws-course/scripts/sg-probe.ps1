@@ -1,4 +1,4 @@
-# Test one security-group rule with a real connection (chapter 19).
+# Test one security-group rule with a real connection (chapter 23).
 #
 # Usage, from the repo root after `. .\floci\env.ps1`:
 #   .\scripts\sg-probe.ps1 -From frontend -To backend     # should be BLOCKED
@@ -24,7 +24,7 @@ $sg = aws ec2 describe-security-groups --filters "Name=group-name,Values=$Name-s
 $subnetName = if ($From -eq "db") { "$Name-db-a" } else { "$Name-app-a" }
 $subnet = aws ec2 describe-subnets --filters "Name=tag:Name,Values=$subnetName" --query "Subnets[0].SubnetId" --output text
 
-# Where it connects to. The database has a DNS name (Cloud Map, chapter 17). The frontend and backend
+# Where it connects to. The database has a DNS name (Cloud Map, chapter 21). The frontend and backend
 # tasks are found through their load balancer target group: it lists each task's address.
 switch ($To) {
     "db" { $target = "db.$Name.local"; $port = 5432 }
@@ -35,7 +35,7 @@ switch ($To) {
     }
 }
 if (-not $sg -or $sg -eq "None" -or -not $target -or $target -eq "None") {
-    Write-Host "Could not find the security group or the target. Is the app running (chapter 19)?" -ForegroundColor Red
+    Write-Host "Could not find the security group or the target. Is the app running (chapter 23)?" -ForegroundColor Red
     return
 }
 

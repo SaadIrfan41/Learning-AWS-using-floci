@@ -1,4 +1,4 @@
-# Inputs for the security module (IAM roles now, security groups in chapter 15).
+# Inputs for the security module (IAM roles now, security groups in chapter 19).
 
 variable "name" {
   description = "Prefix for role and security group names"

@@ -34,7 +34,7 @@ provider "aws" {
 
   # Every service Part 2 uses, sent to Floci. Add a line here before using a new service.
   endpoints {
-    ec2   = local.floci_endpoint # VPC, subnets, security groups, NACLs, EC2 (chapters 11-15, 20)
+    ec2   = local.floci_endpoint # VPC, subnets, security groups, NACLs, EC2 (chapters 15-19, 24)
     ecr   = local.floci_endpoint # container registry (16)
     ecs   = local.floci_endpoint # clusters, task definitions, services (17-19)
     efs   = local.floci_endpoint # file system for the database files (17)

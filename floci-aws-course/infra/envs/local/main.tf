@@ -1,6 +1,6 @@
 # The local (Floci) environment. Each chapter adds one module block below.
 
-# Chapter 11: VPC, subnets, internet gateway, NAT gateway, route tables.
+# Chapter 15: VPC, subnets, internet gateway, NAT gateway, route tables.
 module "network" {
   # Path to the module folder, relative to this file.
   source = "../../modules/network"
@@ -10,46 +10,46 @@ module "network" {
   subnets    = var.subnets
   nat_subnet = var.nat_subnet
 
-  # Chapter 12 test switch, normally false. Run with "-var=nacl_db_deny_test=true" to add the DENY rules.
+  # Chapter 16 test switch, normally false. Run with "-var=nacl_db_deny_test=true" to add the DENY rules.
   nacl_db_deny_test = var.nacl_db_deny_test
 }
 
-# Chapter 13: S3 bucket for todo attachments. (The Terraform state bucket lives in bootstrap/.)
+# Chapter 17: S3 bucket for todo attachments. (The Terraform state bucket lives in bootstrap/.)
 module "storage" {
   source = "../../modules/storage"
 
   bucket_name = "${var.name}-attachments"
-  # Classroom setting: let `terraform destroy` remove the bucket with its files (chapter 21).
+  # Classroom setting: let `terraform destroy` remove the bucket with its files (chapter 25).
   force_destroy = true
 }
 
-# Chapter 14: IAM roles for the ECS tasks. (Chapter 15 adds the security groups to this module.)
+# Chapter 18: IAM roles for the ECS tasks. (Chapter 19 adds the security groups to this module.)
 module "security" {
   source = "../../modules/security"
 
   name   = var.name
   vpc_id = module.network.vpc_id
-  # Test switch, normally true. "-var=db_allow_backend=false" removes backend -> db (chapter 19).
+  # Test switch, normally true. "-var=db_allow_backend=false" removes backend -> db (chapter 23).
   db_allow_backend       = var.db_allow_backend
   attachments_bucket_arn = module.storage.bucket_arn
-  # Classroom: allow `aws sts assume-role` on the task roles so you can test them (chapter 14).
+  # Classroom: allow `aws sts assume-role` on the task roles so you can test them (chapter 18).
   allow_role_testing = true
   # FLOCI ONLY: Floci's load balancer sends from the Floci container, which has this fixed address
   # (floci/compose.yaml, ipv4_address). Delete this line on real AWS.
   floci_alb_source_cidr = "172.30.0.10/32"
 }
 
-# Chapter 16: private ECR repositories for the app images.
+# Chapter 20: private ECR repositories for the app images.
 module "registry" {
   source = "../../modules/registry"
 
   repositories = ["${var.name}-frontend", "${var.name}-backend"]
   keep_images  = var.ecr_keep_images
-  # Classroom setting: let `terraform destroy` remove repositories that still hold images (chapter 21).
+  # Classroom setting: let `terraform destroy` remove repositories that still hold images (chapter 25).
   force_delete = true
 }
 
-# Chapter 17: the ECS cluster and the private DNS namespace (todo.local) every app service uses.
+# Chapter 21: the ECS cluster and the private DNS namespace (todo.local) every app service uses.
 module "cluster" {
   source = "../../modules/cluster"
 
@@ -58,7 +58,7 @@ module "cluster" {
   namespace = "${var.name}.local"
 }
 
-# Chapter 17: Postgres as an ECS service, data on EFS, password in SSM, reachable as db.todo.local.
+# Chapter 21: Postgres as an ECS service, data on EFS, password in SSM, reachable as db.todo.local.
 module "database" {
   source = "../../modules/database"
 
@@ -76,7 +76,7 @@ module "database" {
   password_version = var.db_password_version
 }
 
-# Chapter 18: the Application Load Balancer. /api/* goes to the backend, everything else to the frontend.
+# Chapter 22: the Application Load Balancer. /api/* goes to the backend, everything else to the frontend.
 module "loadbalancer" {
   source = "../../modules/loadbalancer"
 
@@ -92,7 +92,7 @@ module "loadbalancer" {
   path_rules     = { backend = ["/api/*"] }
 }
 
-# Chapter 19: the FastAPI backend as an ECS service.
+# Chapter 23: the FastAPI backend as an ECS service.
 module "backend" {
   source = "../../modules/backend"
 
@@ -118,7 +118,7 @@ module "backend" {
   }
 }
 
-# Chapter 19: the React frontend (nginx) as an ECS service.
+# Chapter 23: the React frontend (nginx) as an ECS service.
 module "frontend" {
   source = "../../modules/frontend"
 
@@ -132,7 +132,7 @@ module "frontend" {
   desired_count      = var.frontend_count
 }
 
-# Chapter 20: EC2 side lab (one instance, user data, SSM Run Command, egress rules).
+# Chapter 24: EC2 side lab (one instance, user data, SSM Run Command, egress rules).
 # Off by default. Turn it on in terraform.tfvars with ec2_lab_enabled = true, and off again after.
 module "ec2_lab" {
   source = "../../modules/ec2-lab"

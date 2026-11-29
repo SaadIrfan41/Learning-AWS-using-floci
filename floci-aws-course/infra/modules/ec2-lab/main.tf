@@ -171,7 +171,7 @@ resource "aws_instance" "lab" {
 
   tags = {
     Name = "${var.name}-ec2-lab"
-    Lab  = "chapter-20"
+    Lab  = "chapter-24"
   }
 }
 

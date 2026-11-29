@@ -1,6 +1,8 @@
 # Student guide Part 2: how it was verified
 
-Guide: `docs/student-guide/deploy-the-app/` (README + chapters 10–21). Date: 2026-11-29. Floci 2.5.0, Floci UI 0.8.0, Terraform 1.17.2, AWS provider 6.74.0.
+Guide: `docs/student-guide/deploy-the-app/` (README + chapters 10–21).
+
+> **Renumbered later the same day:** Part 1 gained chapters 10–13, so Part 2's chapters are now **14–25** (add 4 to every chapter number in this report and in `out/`). The code didn't change: `rebuild.sh 25` rebuilt `labs/todo-app` from the renumbered chapters, it matched `infra/` file for file, and `terraform plan` on the running stack showed no changes. Date: 2026-11-29. Floci 2.5.0, Floci UI 0.8.0, Terraform 1.17.2, AWS provider 6.74.0.
 
 ## Method
 

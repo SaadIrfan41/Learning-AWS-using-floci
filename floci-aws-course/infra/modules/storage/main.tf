@@ -66,6 +66,6 @@ output "bucket_name" {
 }
 
 output "bucket_arn" {
-  description = "ARN of the attachments bucket (used in IAM policies, chapter 14)"
+  description = "ARN of the attachments bucket (used in IAM policies, chapter 18)"
   value       = aws_s3_bucket.attachments.arn
 }

@@ -1,4 +1,4 @@
-# Role ARNs the ECS task definitions need (chapters 17-19).
+# Role ARNs the ECS task definitions need (chapters 21-23).
 
 output "task_execution_role_arn" {
   description = "ARN of the ECS task execution role (executionRoleArn in task definitions)"
@@ -10,7 +10,7 @@ output "backend_task_role_arn" {
   value       = aws_iam_role.backend_task.arn
 }
 
-# Security group IDs, keyed by tier, for the ECS services and the ALB (chapters 17-19).
+# Security group IDs, keyed by tier, for the ECS services and the ALB (chapters 21-23).
 output "security_group_ids" {
   description = "Security group IDs: alb, frontend, backend, db, efs"
   value = {

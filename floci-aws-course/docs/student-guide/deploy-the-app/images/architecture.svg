@@ -36,7 +36,7 @@
   <!-- VPC -->
   <rect x="40" y="190" width="820" height="620" rx="10" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
   <text x="56" y="212" class="h">VPC todo-vpc · 10.0.0.0/16</text>
-  <text x="300" y="212" class="ch">ch 11</text>
+  <text x="300" y="212" class="ch">ch 15</text>
 
   <!-- AZ columns -->
   <rect x="60" y="225" width="380" height="575" rx="8" fill="none" stroke="#90a4ae" stroke-width="1.5" stroke-dasharray="8 5"/>
@@ -57,12 +57,12 @@
   <rect x="150" y="285" width="620" height="48" rx="6" class="comp"/>
   <text x="165" y="305" class="h">Application Load Balancer todo-alb</text>
   <text x="165" y="323" class="small">listener :80 · /api/* → backend · everything else → frontend · sg-alb</text>
-  <text x="755" y="305" text-anchor="end" class="ch">ch 18</text>
+  <text x="755" y="305" text-anchor="end" class="ch">ch 22</text>
 
   <rect x="95" y="345" width="310" height="40" rx="6" class="comp"/>
   <text x="108" y="362" class="small" font-weight="700">NAT gateway</text>
   <text x="108" y="378" class="small">lets the private subnets reach the internet</text>
-  <text x="395" y="362" text-anchor="end" class="ch">ch 11</text>
+  <text x="395" y="362" text-anchor="end" class="ch">ch 15</text>
 
   <!-- App subnets -->
   <rect x="75" y="415" width="350" height="200" rx="6" fill="#e3f2fd" stroke="#1e88e5" stroke-width="1.5"/>
@@ -73,28 +73,28 @@
   <rect x="150" y="448" width="570" height="48" rx="6" class="comp"/>
   <text x="165" y="468" class="h">ECS service todo-frontend</text>
   <text x="165" y="486" class="small">React app served by nginx · port 80 · sg-frontend</text>
-  <text x="705" y="468" text-anchor="end" class="ch">ch 19</text>
+  <text x="705" y="468" text-anchor="end" class="ch">ch 23</text>
 
   <rect x="150" y="510" width="570" height="48" rx="6" class="comp"/>
   <text x="165" y="530" class="h">ECS service todo-backend</text>
-  <text x="165" y="548" class="small">FastAPI · port 8000 · sg-backend · task role (ch 14)</text>
-  <text x="705" y="530" text-anchor="end" class="ch">ch 19</text>
+  <text x="165" y="548" class="small">FastAPI · port 8000 · sg-backend · task role (ch 18)</text>
+  <text x="705" y="530" text-anchor="end" class="ch">ch 23</text>
 
   <rect x="495" y="570" width="310" height="36" rx="6" fill="#ffffff" stroke="#37474f" stroke-width="1.5" stroke-dasharray="5 4"/>
   <text x="508" y="593" class="small">EC2 lab instance · sg-lab (side lab, optional)</text>
-  <text x="795" y="593" text-anchor="end" class="ch">ch 20</text>
+  <text x="795" y="593" text-anchor="end" class="ch">ch 24</text>
 
   <!-- DB subnets -->
   <rect x="75" y="635" width="350" height="155" rx="6" fill="#f3e5f5" stroke="#8e24aa" stroke-width="1.5"/>
   <text x="88" y="653" class="small"><tspan font-weight="700">db-a</tspan> 10.0.21.0/24 (private)</text>
   <rect x="475" y="635" width="350" height="155" rx="6" fill="#f3e5f5" stroke="#8e24aa" stroke-width="1.5"/>
   <text x="488" y="653" class="small"><tspan font-weight="700">db-b</tspan> 10.0.22.0/24 (private, spare)</text>
-  <text x="815" y="653" text-anchor="end" class="small muted">network ACL on both <tspan class="ch">ch 12</tspan></text>
+  <text x="815" y="653" text-anchor="end" class="small muted">network ACL on both <tspan class="ch">ch 16</tspan></text>
 
   <rect x="95" y="666" width="310" height="48" rx="6" class="comp"/>
   <text x="108" y="686" class="h">ECS service todo-db</text>
   <text x="108" y="704" class="small">PostgreSQL 17 · port 5432 · sg-db</text>
-  <text x="395" y="686" text-anchor="end" class="ch">ch 17</text>
+  <text x="395" y="686" text-anchor="end" class="ch">ch 21</text>
   <text x="650" y="694" text-anchor="middle" class="small muted">room for a standby database</text>
 
   <rect x="95" y="740" width="310" height="36" rx="6" class="comp"/>
@@ -106,50 +106,50 @@
   <rect x="150" y="840" width="620" height="44" rx="6" fill="#fff3e0" stroke="#fb8c00" stroke-width="1.5"/>
   <text x="165" y="860" class="h">EFS file system</text>
   <text x="165" y="876" class="small">the database files: your todos survive a database restart</text>
-  <text x="755" y="860" text-anchor="end" class="ch">ch 17</text>
+  <text x="755" y="860" text-anchor="end" class="ch">ch 21</text>
 
   <!-- Regional services column -->
   <text x="885" y="212" class="h">Regional services (outside the VPC)</text>
 
   <rect x="885" y="225" width="355" height="66" rx="6" fill="#fff3e0" stroke="#fb8c00" stroke-width="1.5"/>
   <text x="898" y="246" class="h">ECR: image registry</text>
-  <text x="1228" y="246" text-anchor="end" class="ch">ch 16</text>
+  <text x="1228" y="246" text-anchor="end" class="ch">ch 20</text>
   <text x="898" y="266" class="small">todo-backend:1.0.0</text>
   <text x="898" y="282" class="small">todo-frontend:1.0.0</text>
 
   <rect x="885" y="301" width="355" height="66" rx="6" fill="#fff3e0" stroke="#fb8c00" stroke-width="1.5"/>
   <text x="898" y="322" class="h">S3: buckets</text>
-  <text x="1228" y="322" text-anchor="end" class="ch">ch 10, 13</text>
+  <text x="1228" y="322" text-anchor="end" class="ch">ch 14, 17</text>
   <text x="898" y="342" class="small">floci-course-tfstate: Terraform state</text>
   <text x="898" y="358" class="small">todo-attachments: files users upload</text>
 
   <rect x="885" y="377" width="355" height="66" rx="6" fill="#fff3e0" stroke="#fb8c00" stroke-width="1.5"/>
   <text x="898" y="398" class="h">IAM: roles</text>
-  <text x="1228" y="398" text-anchor="end" class="ch">ch 14</text>
+  <text x="1228" y="398" text-anchor="end" class="ch">ch 18</text>
   <text x="898" y="418" class="small">todo-ecs-task-execution: pull, logs, secrets</text>
   <text x="898" y="434" class="small">todo-backend-task: the app's own S3 access</text>
 
   <rect x="885" y="453" width="355" height="66" rx="6" fill="#fff3e0" stroke="#fb8c00" stroke-width="1.5"/>
   <text x="898" y="474" class="h">SSM Parameter Store: secrets</text>
-  <text x="1228" y="474" text-anchor="end" class="ch">ch 17, 19</text>
+  <text x="1228" y="474" text-anchor="end" class="ch">ch 21, 23</text>
   <text x="898" y="494" class="small">/todo/db/password</text>
   <text x="898" y="510" class="small">/todo/backend/jwt-secret</text>
 
   <rect x="885" y="529" width="355" height="66" rx="6" fill="#fff3e0" stroke="#fb8c00" stroke-width="1.5"/>
   <text x="898" y="550" class="h">ECS cluster todo + Cloud Map</text>
-  <text x="1228" y="550" text-anchor="end" class="ch">ch 17</text>
+  <text x="1228" y="550" text-anchor="end" class="ch">ch 21</text>
   <text x="898" y="570" class="small">runs the three services above</text>
   <text x="898" y="586" class="small">private DNS: db.todo.local → database task</text>
 
   <rect x="885" y="605" width="355" height="66" rx="6" fill="#fff3e0" stroke="#fb8c00" stroke-width="1.5"/>
   <text x="898" y="626" class="h">CloudWatch Logs</text>
-  <text x="1228" y="626" text-anchor="end" class="ch">ch 17, 19</text>
+  <text x="1228" y="626" text-anchor="end" class="ch">ch 21, 23</text>
   <text x="898" y="646" class="small">/todo/frontend · /todo/backend · /todo/db</text>
   <text x="898" y="662" class="small">every container's output</text>
 
   <rect x="885" y="681" width="355" height="66" rx="6" fill="#fff3e0" stroke="#fb8c00" stroke-width="1.5"/>
   <text x="898" y="702" class="h">Security groups</text>
-  <text x="1228" y="702" text-anchor="end" class="ch">ch 15</text>
+  <text x="1228" y="702" text-anchor="end" class="ch">ch 19</text>
   <text x="898" y="722" class="small">alb → frontend :80, alb → backend :8000</text>
   <text x="898" y="738" class="small">backend → db :5432, db → efs :2049</text>
 
@@ -180,7 +180,7 @@
   <text x="100" y="964" class="small">a request from the browser</text>
   <line x1="300" y1="960" x2="350" y2="960" class="side"/>
   <text x="360" y="964" class="small">AWS services the tasks use</text>
-  <text x="580" y="964" class="small"><tspan class="ch">ch 17</tspan> = the chapter that builds it</text>
+  <text x="580" y="964" class="small"><tspan class="ch">ch 21</tspan> = the chapter that builds it</text>
   <rect x="820" y="950" width="24" height="16" rx="3" fill="#e8f5e9" stroke="#43a047"/>
   <text x="850" y="963" class="small">public</text>
   <rect x="905" y="950" width="24" height="16" rx="3" fill="#e3f2fd" stroke="#1e88e5"/>
