@@ -28,13 +28,21 @@ In the console, open **IAM → Users → Create user**. Name it `terraform-lab`.
 
 > Delete this user at the end of the course. A user with administrator access is a risk if you keep it.
 
-### Step 0.3: Connect the AWS CLI to the lab user
+### Step 0.3: Create a named profile for the lab user
+
+**What this is (AWS):** a profile is a named set of credentials and settings stored in your `.aws` folder. A named profile keeps the lab keys separate from any other AWS account you use.
 
 ```cmd
-aws configure
+aws configure --profile lab
 ```
 
 Enter the access key, the secret key, region `us-east-1`, and output format `json`.
+
+Select the profile for this Command Prompt window:
+
+```cmd
+set AWS_PROFILE=lab
+```
 
 **Check:**
 
@@ -42,7 +50,9 @@ Enter the access key, the secret key, region `us-east-1`, and output format `jso
 aws sts get-caller-identity
 ```
 
-The output must show your account and an ARN that ends with `user/terraform-lab`.
+The output must show your account and an ARN that ends with `user/terraform-lab`. Terraform also reads `AWS_PROFILE`, so every later step uses this profile.
+
+> If `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` is set in this window, AWS uses those instead of the profile. Clear them with `set AWS_ACCESS_KEY_ID=` and `set AWS_SECRET_ACCESS_KEY=`.
 
 ### Step 0.4: Check your Terraform version
 
