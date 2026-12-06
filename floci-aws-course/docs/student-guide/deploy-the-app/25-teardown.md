@@ -182,3 +182,5 @@ Everything in Part 2 is standard Terraform and AWS: the same code runs on a real
 | `Error acquiring the state lock` | An earlier command was stopped halfway and left its lock | Make sure no other `terraform` is running, then `terraform force-unlock <ID>` with the ID from the message |
 
 That's Part 2: you built, deployed, tested and removed a three-tier app on AWS services, all from code. Back to the [Part 2 overview](README.md).
+
+Next: [Part 3: Deploy the todo app on real AWS (EC2 + RDS)](../real-aws/README.md).

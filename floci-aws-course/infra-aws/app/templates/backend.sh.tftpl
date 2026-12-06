@@ -1,0 +1,51 @@
+#!/bin/bash
+# Start-up script of the backend server. EC2 runs it once, as root, on the first boot.
+# Its output is in /var/log/cloud-init-output.log on the server.
+# This file is a Terraform template: $${...} values are filled in by templatefile() in compute.tf.
+set -euo pipefail
+
+export AWS_REGION="${region}"
+
+# 1. Docker, started now and on every boot.
+dnf install -y docker
+systemctl enable --now docker
+command -v aws >/dev/null || dnf install -y awscli-2
+
+# 2. Log in to our ECR with the server's role, then pull the backend image.
+#    Retry for a minute: right after boot the role's credentials can take a few seconds.
+for attempt in 1 2 3 4 5 6; do
+  aws ecr get-login-password | docker login --username AWS --password-stdin "${registry}" && break
+  echo "ECR login failed (attempt $attempt), retrying in 10 s"
+  sleep 10
+done
+# The image may not be in ECR yet (for example right after a rebuild): keep trying for 10 minutes.
+for attempt in $(seq 1 60); do
+  docker pull "${image}" && break
+  if [ "$attempt" -eq 60 ]; then echo "Image ${image} not found in ECR, giving up"; exit 1; fi
+  echo "Image not in ECR yet (attempt $attempt), retrying in 10 s"
+  sleep 10
+done
+
+# 3. The app's settings. The two secrets are read from Parameter Store now, so they never appear in
+#    this script, in Terraform's state or in the EC2 console. The file is readable by root only.
+umask 077
+mkdir -p /etc/todo
+cat > /etc/todo/backend.env <<EOF
+DB_HOST=${db_host}
+DB_PORT=5432
+DB_NAME=${db_name}
+DB_USER=${db_user}
+DB_PASSWORD=$(aws ssm get-parameter --name "${db_password_param}" --with-decryption --query Parameter.Value --output text)
+JWT_SECRET=$(aws ssm get-parameter --name "${jwt_secret_param}" --with-decryption --query Parameter.Value --output text)
+PGSSLMODE=require
+S3_BUCKET=${attachments_bucket}
+AWS_REGION=${region}
+COOKIE_SECURE=false
+EOF
+
+# 4. Run the backend. It applies its database migrations, then listens on port 8000.
+#    --restart unless-stopped: Docker starts it again after a crash or a reboot.
+docker run -d --name todo-backend --restart unless-stopped \
+  -p 8000:8000 \
+  --env-file /etc/todo/backend.env \
+  "${image}"

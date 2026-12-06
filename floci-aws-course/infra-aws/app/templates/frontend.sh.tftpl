@@ -1,0 +1,30 @@
+#!/bin/bash
+# Start-up script of the frontend server. EC2 runs it once, as root, on the first boot.
+# Its output is in /var/log/cloud-init-output.log on the server.
+set -euo pipefail
+
+export AWS_REGION="${region}"
+
+# 1. Docker, started now and on every boot.
+dnf install -y docker
+systemctl enable --now docker
+command -v aws >/dev/null || dnf install -y awscli-2
+
+# 2. Log in to our ECR with the server's role, then pull the frontend image.
+for attempt in 1 2 3 4 5 6; do
+  aws ecr get-login-password | docker login --username AWS --password-stdin "${registry}" && break
+  echo "ECR login failed (attempt $attempt), retrying in 10 s"
+  sleep 10
+done
+# The image may not be in ECR yet (for example right after a rebuild): keep trying for 10 minutes.
+for attempt in $(seq 1 60); do
+  docker pull "${image}" && break
+  if [ "$attempt" -eq 60 ]; then echo "Image ${image} not found in ECR, giving up"; exit 1; fi
+  echo "Image not in ECR yet (attempt $attempt), retrying in 10 s"
+  sleep 10
+done
+
+# 3. Run the frontend (nginx serving the React app) on port 80.
+docker run -d --name todo-frontend --restart unless-stopped \
+  -p 80:80 \
+  "${image}"

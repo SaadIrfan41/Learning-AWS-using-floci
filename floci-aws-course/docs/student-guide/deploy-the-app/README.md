@@ -29,6 +29,8 @@ Everything runs on **Floci** on your laptop, in **Windows PowerShell**. You neve
 
 4. Every new PowerShell window, in the repository root: `. .\floci\env.ps1`.
 
+**New here?** Start with [the project, step by step](walkthrough.md): the whole story of Part 2 on one page, and what each chapter adds.
+
 ## Chapters
 
 | # | Chapter | You learn | AWS services |
